@@ -2,7 +2,7 @@
 
 A 3D open-world adventure that runs offline in Chrome from plain files. The four shrine flames of a tropical archipelago have gone out. You are Raya, a young lampkeeper. Walk, swim, sail and glide wherever you like, rekindle the flames in any order, then wake the Great Lantern on Mount Surya.
 
-![Arriving at the lantern bay](screenshots/01-arrival.png)
+![Arriving at the lantern bay](screenshots/01-arrival.jpg)
 
 ## Play
 
