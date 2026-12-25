@@ -8,7 +8,7 @@ function frame(now) {
   if (!E.title) {
     P.noE = Math.max(0, (P.noE || 0) - dt); jumpQ = Math.max(0, jumpQ - dt); rollQ = Math.max(0, rollQ - dt); const b = UI.busy(); if (!b) S.time += dt;
     const I = { x: b ? 0 : (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0), y: b ? 0 : (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0), run: K.ShiftLeft || K.ShiftRight, jump: 0, roll: 0, mouse: now - lastMouse < 1500 }; const n = Math.max(1, Math.ceil(dt / .02));
-    if (!pause) for (let i = 0; i < n; i++) { I.jump = jumpQ > 0 && !b; const m0 = P.mode, g0 = P.ground; I.roll = rollQ > 0 && !b; stepPlayer(dt / n, I); if (I.jump && (P.mode !== m0 || g0 && !P.ground)) { jumpQ = 0; } if (P.roll > 0) rollQ = 0; stepFoes(dt / n); }
+    if (!pause) for (let i = 0; i < n; i++) { I.jump = jumpQ > 0 && !b; const m0 = P.mode, g0 = P.ground; I.roll = rollQ > 0 && !b; stepPlayer(dt / n, I); if (I.jump && (P.mode !== m0 || g0 && !P.ground)) { jumpQ = 0; } if (P.roll > 0) rollQ = 0; stepFoes(dt / n); stepBoss(dt / n); stepSkyLantern(dt / n); }
     if (!pause) { stepShots(dt); stepWorld(dt); } let bd = 1e9; UI.near = null; if (!b && !P.dead && P.mode !== 'boat' && P.mode !== 'glide') for (const i of INTER) { if (i.on && !i.on()) continue; const d = hyp(i.x - P.x, i.z - P.z); if (d < i.r && d / i.r + (i.w || 0) < bd && Math.abs(floorAt(i.x, i.z, P.y + 1) - P.y) < 4) { bd = d / i.r + (i.w || 0); UI.near = i; } }
     svT += dt; if (svT > 20 && !b && !Boss && !P.dead) { svT = 0; save(); }
   } else { stepWorld(dt); while (SKYL.length < 34) SKYL.push(mkSky(SPOT.village.x + rnd(-10, 90), rnd(5, 60), SPOT.village.z + rnd(-70, 60))); }

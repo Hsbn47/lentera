@@ -1,5 +1,5 @@
 'use strict';
-/* LENTERA — core maths, random numbers and noise. No external libraries. */
+/* LENTERA: core maths, random numbers and noise. No external libraries. */
 const TAU = Math.PI * 2, PI = Math.PI;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;

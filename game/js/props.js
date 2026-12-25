@@ -17,13 +17,13 @@ function lampPost(x, z, rot = 0) {
   prop('lamppost', x, z, { rot, s: 1.5, c: .13, ch: 3, g: 1, d: 320, r: 3 });
   const y = groundH(x, z); lampAt(x + Math.sin(rot) * .93, y + 3.5, z + Math.cos(rot) * .93, { r: 15 });
 }
-function lanternString(ax, ay, az, bx, by, bz, n) {
-  const pt = t => [lerp(ax, bx, t), lerp(ay, by, t) - Math.sin(t * PI) * hyp(bx - ax, bz - az) * .13, lerp(az, bz, t)], cols = [[1, .24, .06], [1, .52, .12], [1, .38, .08], [.95, .66, .24]];
+function lanternString(ax, ay, az, bx, by, bz, n, sag = .13, size = .9) {
+  const pt = t => [lerp(ax, bx, t), lerp(ay, by, t) - Math.sin(t * PI) * hyp(bx - ax, bz - az) * sag, lerp(az, bz, t)], cols = [[1, .24, .06], [1, .52, .12], [1, .38, .08], [.95, .66, .24]];
   let prev = pt(0); const N = n * 2;
   for (let i = 1; i <= N; i++) {
     const p = pt(i / N), L = Math.hypot(p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]), yaw = Math.atan2(p[0] - prev[0], p[2] - prev[2]), pit = -Math.asin((p[1] - prev[1]) / L);
     const q = prop('rope', prev[0], prev[2], { y: prev[1], d: 140 }); setPropMatrix(q, aTRS(prev[0], prev[1], prev[2], pit, yaw, 0, 1, 1, L));
-    if (i % 2) { const c = cols[(i >> 1) % 4]; prop('lantern', p[0], p[2], { y: p[1] - .42, s: .9, t: c, g: 1, d: 220 }); W.glow.push({ x: p[0], y: p[1] - .4, z: p[2], c, s: 1.1 }); }
+    if (i % 2) { const c = cols[(i >> 1) % 4]; prop('lantern', p[0], p[2], { y: p[1] - .47 * size, s: size, t: c, g: 1, d: 220 }); W.glow.push({ x: p[0], y: p[1] - .4, z: p[2], c, s: 1.22 * size }); }
     prev = p;
   }
 }

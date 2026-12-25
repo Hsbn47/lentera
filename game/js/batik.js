@@ -1,5 +1,5 @@
 'use strict';
-/* LENTERA: batik cloth, carved panels, ink lines and the mega mendung sky, all drawn by shaders */
+/* LENTERA: batik cloth, carved panels, ink outlines and soft dusk clouds, all drawn by shaders */
 const CLOTH = { kawung: 1, parang: 2, mendung: 3, carved: 4, thatch: 5, tumpal: 6, brick: 7 };
 
 // c: dyed base colour, q.xy: cloth coordinates, q.z: which motif
@@ -17,7 +17,7 @@ vec3 batik(vec3 c,vec3 q){int id=int(q.z+.5);if(id==0)return c;vec2 p=q.xy;float
 `;
 
 // Alpha of the scene picture holds distance: positive on inked things, negative on everything else.
-const INKED = /^(house|gate|portal|panggung|menara|talllamp|shrine|temple|hearth|bale|stall|pole|penjor|flag|umbrella|canoe|boat|sail|glider|dockpost|lamppost|barrel|crates|pots|wheel|kitestand|wreck|scarecrow|sluice|chest|biglantern|moonlantern|h_|staff|cane|ladle|rod|chicken|buffalo|hoof|goat|turtle|gloom|wisp|boss)/;
+const INKED = /^(house|gate|portal|panggung|menara|talllamp|shrine|temple|hearth|bale|stall|pole|penjor|flag|umbrella|canoe|boat|sail|glider|dockpost|lamppost|barrel|crates|pots|wheel|kitestand|wreck|scarecrow|sluice|chest|biglantern|moonframe|moontier|h_|staff|cane|ladle|rod|chicken|buffalo|hoof|goat|turtle|gloom|wisp|boss)/;
 const INK_GLSL = `
 float inkLine(vec2 u,vec2 px){float me=abs(texture(A,u).a),hit=0.;vec2 r=px*max(1.,float(textureSize(A,0).y)/620.);
  for(int i=0;i<8;i++){float t=float(i)*.7854;float n=texture(A,u+vec2(cos(t),sin(t))*r).a;if(n>0.&&me>n*1.035+.10)hit+=1./(1.+max(n-26.,0.)*.011);}
@@ -25,8 +25,8 @@ float inkLine(vec2 u,vec2 px){float me=abs(texture(A,u).a),hit=0.;vec2 r=px*max(
 `;
 
 // Cirebon-style clouds: soft noise cut into stacked contour bands with a light rim on each.
-const MENDUNG_GLSL = `
-vec4 mendung(vec3 d,vec3 lit,vec3 dark){vec2 u=d.xz/(d.y+.22);float t=misc.x*.0016;vec2 bend=(texture(NT,u*.05+t).rg-.5)*.35;float f=textureLod(NT,(u+bend)*vec2(.036,.055)+t,2.5).r*.86+textureLod(NT,(u-bend)*.115+t*1.6,2.).r*.14;
- float lo=mix(.545,.38,misc2.y),x=(f-lo)*36.;if(x<0.)return vec4(0.);float b=min(floor(x),5.),h=x-b;float aa=max(fwidth(x),.02);
- vec3 c=mix(mix(lit,dark,.5),dark,b/5.);c=mix(c,lit*1.35,(1.-smoothstep(.13-aa,.13+aa,h))*step(b,4.5)*.85);return vec4(c,smoothstep(0.,aa*2.,x)*smoothstep(.02,.16,d.y));}
+const CLOUD_GLSL = `
+vec4 clouds(vec3 d,vec3 lit,vec3 dark){vec2 u=d.xz/(d.y+.30);float t=misc.x*.0016;vec2 bend=(textureLod(NT,u*.04+t,3.).rg-.5)*.5;
+ float big=textureLod(NT,(u+bend)*vec2(.030,.062)+t,3.).r,fine=textureLod(NT,(u+bend*1.6)*vec2(.085,.21)+t*1.7,2.).g,f=big*.74+fine*.26;
+ float lo=mix(.53,.36,misc2.y),a=smoothstep(lo,lo+.20,f);return vec4(mix(lit,dark,smoothstep(.25,1.,a)*.6),a*mix(.42,.85,misc2.y)*smoothstep(.03,.30,d.y));}
 `;

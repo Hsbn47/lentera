@@ -1,5 +1,5 @@
 'use strict';
-/* LENTERA — all sound is synthesised live with WebAudio: ambience, a generative bronze-chime score and effects. */
+/* LENTERA: all sound is synthesised live with WebAudio: ambience, a generative bronze-chime score and effects. */
 const Snd = {
   on: true, ac: null,
   init() {

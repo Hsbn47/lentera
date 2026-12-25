@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LENTERA: Isles of the Last Light</title>
+<meta name="description" content="An open archipelago of 11 islands with 9 named regions, 17 characters who talk, 6 main quests, 2 side quests, 4 shrines, 2 vehicles (outrigger boat and kite glider), 2 kinds of night creature and 1 boss, plus 18 hidden lights and 9 treasure chests to find. The Sky Lantern above the isles lights up one tier for every shrine flame. Runs offline from these files.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='11' fill='%23ff9a3a'/%3E%3Crect x='11' y='3' width='10' height='4' rx='1' fill='%235a2a1a'/%3E%3Crect x='11' y='27' width='10' height='3' rx='1' fill='%235a2a1a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -41,7 +42,7 @@
       <g fill="none" stroke-linecap="round" stroke-linejoin="round"><g id="lt"><path d="M28 20V118Q30 126 40 126H88M88 126Q94 124 94 114"/><path d="M196 24H136Q128 24 128 34V116Q128 126 138 126H196M128 74H182"/><path d="M234 126V26L304 124V22"/><path d="M336 36Q336 24 348 24H424Q434 24 434 36M385 24V126"/><path d="M536 24H476Q468 24 468 34V116Q468 126 478 126H536M468 74H522"/><path d="M572 126V24H612Q642 26 642 52Q642 78 612 80H572M606 80L646 126"/><path d="M670 126L712 20L754 126"/></g><use href="#lt"/></g>
       <g class="lamp"><path d="M712 74v10" stroke="#5a2a1a" stroke-width="3"/><ellipse cx="712" cy="101" rx="15" ry="17" fill="#ff9a3a"/><ellipse cx="712" cy="101" rx="7" ry="16" fill="#ffd98a"/><path d="M704 84h16M704 118h16" stroke="#5a2a1a" stroke-width="5"/></g></svg>
     <h2>Isles of the Last Light</h2>
-    <p>Four shrine flames have gone out. Walk, sail and glide across an open archipelago, and wake the Great Lantern on Mount Surya.</p>
+    <p>Four shrine flames have gone out. Walk, sail and glide across eleven islands, fill the Sky Lantern tier by tier, and wake the Great Lantern on Mount Surya.</p>
     <div class="btns"><button id="newb">New journey <kbd>Enter</kbd></button><button id="contb" hidden>Continue <kbd>C</kbd></button></div>
   </div>
   <div class="tc"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span><kbd>Mouse</kbd> look</span><span><kbd>Shift</kbd> sprint</span><span><kbd>Space</kbd> jump / glide</span><span><kbd>L-Click</kbd> swing</span><span><kbd>R-Click</kbd> throw fire</span><span><kbd>E</kbd> interact</span><span><kbd>1</kbd>-<kbd>5</kbd> items</span><span><kbd>M</kbd> map</span><span><kbd>I</kbd> bag</span></div>
@@ -51,15 +52,22 @@
 <script src="js/core.js"></script>
 <script src="js/terrain.js"></script>
 <script src="js/collision.js"></script>
-<script src="js/roads.js"></script>
-<script src="js/landmarks.js"></script>
-<script src="js/worldmap.js"></script>
 <script src="js/state.js"></script>
 <script src="js/quests.js"></script>
+<script src="js/conversations.js"></script>
+<script src="js/shrines.js"></script>
+<script src="js/skylantern.js"></script>
 <script src="js/player.js"></script>
 <script src="js/boat.js"></script>
 <script src="js/combat.js"></script>
+<script src="js/gloom.js"></script>
+<script src="js/boss.js"></script>
 <script src="js/route.js"></script>
+<script src="js/roads.js"></script>
+<script src="js/village.js"></script>
+<script src="js/landmarks.js"></script>
+<script src="js/forests.js"></script>
+<script src="js/worldmap.js"></script>
 <script src="js/wildlife.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/population.js"></script>
@@ -67,6 +75,9 @@
 <script src="js/icons.js"></script>
 <script src="js/input.js"></script>
 <script src="js/hud.js"></script>
+<script src="js/mapscreen.js"></script>
+<script src="js/dialog.js"></script>
+<script src="js/bag.js"></script>
 <script src="js/save.js"></script>
 <script src="js/people.js"></script>
 <script src="js/particles.js"></script>

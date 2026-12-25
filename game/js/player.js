@@ -4,7 +4,7 @@
 const UPDRAFT = [[-314, -234, 13, 88], [-262, -262, 13, 92], [-333, -286, 11, 80], [70, -140, 17, 235], [6, -46, 13, 190], [165, 196, 11, 60], [140, -60, 12, 190], [-60, 300, 10, 45]];
 const floorAt = (x, z, y) => Math.max(groundH(x, z), platformH(x, z, y));
 function stepPlayer(dt, I) {
-  P.inv = Math.max(0, P.inv - dt); P.cd = Math.max(0, P.cd - dt); P.hot = Math.max(0, P.hot - dt); P.atk = Math.max(0, P.atk - dt * 3); P.em = Math.min(1, P.em + dt * .07);
+  P.inv = Math.max(0, P.inv - dt); P.cd = Math.max(0, P.cd - dt); P.hot = Math.max(0, P.hot - dt); P.atk = Math.max(0, P.atk - dt * 3); P.em = Math.min(1, P.em + dt * emberRefill());
   if (P.hitT > 0 && (P.hitT -= dt) <= 0) { hitArea(P.x, P.y, P.z, 2.9, dmg(), P.yaw); for (let i = 0; i < 22; i++) { const a = P.yaw + lerp(-1.2, 1.2, i / 21) * (P.combo % 2 ? 1 : -1), r = 1.9; puff({ x: P.x + Math.sin(a) * r, y: P.y + 1 + rnd(-.15, .15), z: P.z + Math.cos(a) * r, vx: Math.sin(a) * 2, vz: Math.cos(a) * 2, vy: .8, s0: .34, life: .2 + i * .012, c: P.hot > 0 ? [1, .25, .1] : [1, .55, .18], k: 1.6 }); } }
   if (P.dead) { P.dead -= dt; if (P.dead <= 0) respawn(); return; }
   let mx = I.x, mz = I.y; const ml = hyp(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; } const sy = Math.sin(Cam.yaw), cy = Math.cos(Cam.yaw), wx = sy * mz - cy * mx, wz = cy * mz + sy * mx, mov = Math.min(1, ml);

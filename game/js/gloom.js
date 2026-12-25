@@ -1,0 +1,18 @@
+'use strict';
+/* LENTERA: the night creatures: hopping gloomlings and wisps that hunt after dark */
+const mkFoe = (k, x, z, zone) => ({ k, x, z, hx: x, hz: z, y: groundH(x, z), vx: 0, vz: 0, vy: 0, hp: k === 'wisp' ? 2 : 3, t: rnd(3), zone, sq: 1, hit: 0, yaw: 0, a: zone === 'night' ? 0 : 1 });
+function hurtFoe(f, d, kx, kz) { if (f.dead || f.hit > .15) return; f.hp -= d; f.hit = .3; f.vx += kx * 7; f.vz += kz * 7; f.agg = 1; Snd.fx('hit'); burst(f.x, f.y + .7, f.z, 14, [.7, .3, 1], { v: 4, life: .6 }); text(f.x, f.y + 1.6, f.z, '-' + d, '#ffd27a'); if (f.hp <= 0) killFoe(f); }
+function killFoe(f) { f.dead = 1; f.re = f.zone === 'camp' ? 240 : 0; S.kills++; Snd.fx('poof'); burst(f.x, f.y + .7, f.z, 40, [1, .7, .3], { v: 5, g: -1, life: 1.2 }); for (let i = 0; i < 9; i++) puff({ x: f.x, y: f.y + .6, z: f.z, vx: rnd(-1.5, 1.5), vy: rnd(1, 2.5), vz: rnd(-1.5, 1.5), type: 6, s0: .4, s1: 1, life: 1, c: [.03, .01, .05], a: .6 }); S.coins += 2; if (f.zone === 'grove' && !FOES.some(o => o.zone === 'grove' && !o.dead)) { S.grove = 1; questDone('The grove is free', 'Kindle the Bamboo Shrine'); } questTick(); }
+
+function stepFoes(dt) {
+  const busy = UI.busy(); if (E.night > .75 && S.step < 3 && S.step > 0 && P.mode === 'walk' && !busy && hyp(P.x - SPOT.village.x, P.z - SPOT.village.z) > 62 && !Boss && FOES.filter(f => f.zone === 'night').length < gloomLimit() && Math.random() < dt * .14) { const a = rnd(TAU), x = P.x + Math.cos(a) * 17, z = P.z + Math.sin(a) * 17; if (groundH(x, z) > 1.5) FOES.push(mkFoe(Math.random() < .3 ? 'wisp' : 'gloom', x, z, 'night')); }
+  for (let i = FOES.length - 1; i >= 0; i--) {
+    const f = FOES[i]; if (f.dead) { if (f.zone === 'night' || f.zone === 'boss') FOES.splice(i, 1); else if (f.re && (f.re -= dt) <= 0) { Object.assign(f, mkFoe(f.k, f.hx, f.hz, f.zone)); f.dead = 0; f.re = 0; } continue; }
+    if (f.zone === 'night' && E.night < .4) { f.hp = 0; killFoe(f); continue; } if (S.step === 3 && f.zone !== 'x') { f.dead = 1; continue; } const dx = P.x - f.x, dz = P.z - f.z, d = hyp(dx, dz); if (d > 90) { if (f.zone === 'night') FOES.splice(i, 1); continue; }
+    f.t += dt; f.hit = Math.max(0, f.hit - dt); f.a = Math.min(1, f.a + dt); const home = hyp(f.x - f.hx, f.z - f.hz), agg = !busy && !P.dead && P.mode !== 'boat' && d < (f.agg ? 26 : 15) * gloomSight() && (home < 34 || f.zone === 'night' || f.zone === 'boss') && Math.abs(P.y - f.y) < 9; if (agg) f.yaw += angDiff(Math.atan2(dx, dz), f.yaw) * Math.min(1, dt * 7);
+    const q = Math.exp(-4 * dt); f.vx *= q; f.vz *= q;
+    if (f.k === 'gloom') { const g = groundH(f.x, f.z); f.vy -= 18 * dt; f.y += f.vy * dt; if (f.y <= g) { if (f.vy < -3) f.sq = .6; f.y = g; f.vy = 0; if (f.t > (agg ? .55 : 2.2)) { f.t = agg ? 0 : rnd(1); f.vy = agg ? 5.2 : 3; const a = agg ? f.yaw : home > 7 ? Math.atan2(f.hx - f.x, f.hz - f.z) : rnd(TAU), v = agg ? 9.5 : 3; if (!agg) f.yaw = a; f.vx += Math.sin(a) * v; f.vz += Math.cos(a) * v; f.sq = 1.35; } } f.sq = damp(f.sq, 1, 8, dt); if (d < 1.15 && Math.abs(P.y - f.y) < 1.6) hurt(1, f.x, f.z); }
+    else { f.y = damp(f.y, groundH(f.x, f.z) + 1.5 + Math.sin(f.t * 2) * .3, 3, dt); if (agg) { const w = d > 9 ? 1 : d < 6 ? -1 : 0; f.vx += (Math.sin(f.yaw) * w * 14 + Math.cos(f.yaw) * 6 * Math.sin(f.t * .7)) * dt; f.vz += (Math.cos(f.yaw) * w * 14 - Math.sin(f.yaw) * 6 * Math.sin(f.t * .7)) * dt; f.ch = (f.ch || 0) + dt; if (f.ch > 2.6) { f.ch = 0; const L = Math.hypot(dx, P.y + 1 - f.y, dz); SHOTS.push({ foe: 1, x: f.x, y: f.y, z: f.z, vx: dx / L * 10, vy: (P.y + 1 - f.y) / L * 10, vz: dz / L * 10, l: 3 }); } } }
+    f.x += f.vx * dt; f.z += f.vz * dt; if (groundH(f.x, f.z) < .4) { f.x -= f.vx * dt * 2; f.z -= f.vz * dt * 2; } pushOut(f, .5);
+  }
+}

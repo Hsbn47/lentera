@@ -14,6 +14,8 @@ function setupWorld() {
   npc('ujang', 'Mang Ujang', V.x + 13.8, D.z0 + 30.2, pal(2, 0x8a5a3a, 0, 'h_hairS', { pants: 0x4a6a8a, hat: 'h_caping', beard: 1 }), { yaw: .1, hold: 'rod', sit: 1 });
   const cols = [[0xf28a3a, 0x5a3a7a], [0x4ab0d8, 0xd84a3a], [0xe84a5a, 0xf2e0b0], [0x7ab83a, 0x8a4a2a], [0xf2d24a, 0x2a7a8a]]; const ln = ['Rini', 'Joko', 'Wulan', 'Bagas', 'Laras'];
   cols.forEach((c, i) => npc('v' + i, ln[i], V.x + Math.cos(i * 1.4) * 11, V.z + Math.sin(i * 1.4) * 11, pal(i % 4, c[0], c[1], ['h_hairBun', 'h_hairS', 'h_hairLong'][i % 3], { long: i % 2 === 0, hat: i === 1 ? 'h_udeng' : i === 3 ? 'h_caping' : 0, hatC: 0xd8442c }), { wander: 13 }));
+  npc('sekar', 'Sekar', V.x - .95, D.z0 + 7.5, pal(1, 0xd8442c, 0x23285e, 'h_hairBun', { long: 1, scarf: 0xf2b430 }), { yaw: .35 });
+  npc('made', 'Pak Made', V.x + 1.0, D.z0 + 4, pal(2, 0x23285e, 0xb8863a, 'h_hairS', { long: 1, hat: 'h_caping' }), { yaw: -.5 });
   npc('turtle', 'Old Karang', SPOT.tide.x - 10.5, SPOT.tide.z + 7, null, { yaw: -.8, big: 1 }); addSolid({ x: SPOT.tide.x - 10.5, z: SPOT.tide.z + 7, r: 2.1, y1: 6 });
   /* items lying in the world */
   const item = (k, x, z, o = {}) => ITEMSW.push({ k, x, z, y: at(x, z).y, re: 0, seed: R() * 9, ...o }), T = m => W.props.filter(p => p.m === m), dry = (x, z) => groundH(x, z) > .5;
@@ -23,7 +25,7 @@ function setupWorld() {
   let np = 0; for (let k = 0; np < 6 && k < 60; k++) { const x = V.x + (k % 2 ? 1 : -1) * (12 + (k >> 1) * 7); let z = 420; while (groundH(x, z) < .8 && z > 150) z -= .5; if (z > 250 && k % 2 === np % 2) { item('plank', x, z, { need: 'plank' }); np++; } }
   { const q = W.roads[2].p; for (const f of [.2, .42, .6, .74]) { const p = q[q.length * f | 0]; item('bamboo', p[0] + 1.6, p[1] + 1.2); } } for (const [x, z] of [[216, 74], [252, 66], [236, 14], [205, 20]]) item('bamboo', x, z); for (const a of [.4, 1.7, 3.0, 4.6]) { const x = SPOT.tide.x + Math.cos(a) * 66, z = SPOT.tide.z + Math.sin(a) * 66; item('pearl', x, z); }
   /* kunang lights */
-  [[-62, 214], [18, 232], [-30, 354], [-84, 172], [-48, 170.5], [96, 118], [165, 171], [-205, 40], [-118, -60], [-228, -146], [-292, -205], [-345, -252], [252, 40], [138, 60], [57, -90], [-450, 262], [440, -226], [395, 288]].forEach(([x, z], i) => SHARDS.push({ i, x, z, y: at(x, z).y + 1.1 }));
+  [[-62, 214], [18, 232], [-19, 358], [-84, 172], [-48, 170.5], [96, 118], [165, 171], [-205, 40], [-118, -60], [-228, -146], [-292, -205], [-345, -252], [252, 40], [138, 60], [57, -90], [-450, 262], [440, -226], [395, 288]].forEach(([x, z], i) => SHARDS.push({ i, x, z, y: at(x, z).y + 1.1 }));
   [[-20, 454, { coins: 40, cracker: 4 }], [-450, 268, { coins: 60, meal: 2 }], [440, -238, { heart: 1, cracker: 5 }], [414, -204, { coins: 50, chili: 3 }], [-150, 398, { coins: 35, coconut: 3 }], [-222, -178, { coins: 30, cracker: 3 }], [250, 58, { coins: 30, meal: 1 }], [330, 90, { heart: 1, coins: 20 }], [84, -88, { meal: 2, cracker: 5 }]].forEach(([x, z, l], i) => { let X = i ? x : 20; CHESTS.push({ i, x: X, z, y: at(X, z).y, l, rot: R() * TAU, t: 0 }); addSolid({ x: X, z, r: .6, y1: at(X, z).y + .8 }); });
   /* gloom */
   const foe = (k, x, z, zone) => FOES.push(mkFoe(k, x, z, zone)); for (const [k, dx, dz] of [['gloom', 6, 6], ['gloom', -7, 5], ['wisp', 3, -8], ['gloom', -4, -7], ['wisp', 8, -2]]) foe(k, SPOT.grove.x + dx, SPOT.grove.z + dz, 'grove');

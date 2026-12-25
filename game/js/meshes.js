@@ -1,5 +1,5 @@
 'use strict';
-/* LENTERA — every model in the game is generated here from code. */
+/* LENTERA: every model in the game is generated here from code. */
 const STRIDE = 14; // position 3, normal 3, colour 3, glow, sway, cloth u v and motif
 class MB {
   constructor() { this.v = []; this.i = []; this.m = aI(); this.st = []; this.c = [1, 1, 1]; this.e = 0; this.s = 0; this.cloth = [0, 1, 1]; this.U = this.V = 0; this.R = RNG(99); }
@@ -82,12 +82,12 @@ function buildMeshes() {
   const C = hexLin, mk = (n, f) => { const b = new MB(); b.R = RNG(n.length * 977 + n.charCodeAt(0) * 31 + n.charCodeAt(n.length - 1)); f(b, b.R); MESH[n] = b; };
   const BARK = C(0x7a5a3c), WOOD = C(0x8a5a34), DWOOD = C(0x5a3822), STONE = C(0xa39c8e), DST = C(0x77706a), BRICK = C(0xc2643c), GOLD = C(0xf0b840), THATCH = C(0xc79a55), LEAF = C(0x4c9a2a), PAPER = [1, 1, 1];
   /* ---------- plants ---------- */
-  const palm = (b, R, lod) => {
-    const pts = [], rs = [], bend = .9; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push([bend * t * t * 1.3, t * 6.6, 0]); rs.push(lerp(.24, .11, t) + (k === 0 ? .1 : 0)); }
+  const palm = (b, R, lod, bend = .9, nf = 11, droop = 0) => {
+    const pts = [], rs = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push([bend * t * t * 1.3, t * 6.6, 0]); rs.push(lerp(.24, .11, t) + (k === 0 ? .1 : 0)); }
     b.s = 0; b.tube(pts, rs, lod ? 4 : 7, t => mixc(C(0x8d7455), C(0xb39a72), (t * 8 % 2) > 1 ? .2 : .8)); const [tx, ty] = pts[8];
     if (!lod) { b.col(0x6b4a22); for (let k = 0; k < 4; k++) b.push(aT(tx + Math.sin(k * 1.6) * .2, ty - .15, Math.cos(k * 1.6) * .2)).ball(.17, 6).pop(); }
-    const nf = 11; for (let f = 0; f < nf; f++) {
-      const a = f / nf * TAU + R() * .3, up = f % 2 ? .5 : 1.05, L = R.r(2.9, 3.5), dk = C(0x12441f), lt = C(0x6c9f28); b.push(aT(tx, ty, 0), aRY(a));
+    for (let f = 0; f < nf; f++) {
+      const a = f / nf * TAU + R() * .3, up = (f % 2 ? .5 : 1.05) - droop, L = R.r(2.9, 3.5), dk = C(0x12441f), lt = C(0x6c9f28); b.push(aT(tx, ty, 0), aRY(a));
       const cur = t => [0, up * t * 1.55 - t * t * (1.9 + (f % 2) * .5), t * L * (1 - .1 * t)];
       b.surf((u, v) => { const p = cur(u), w = .5 * Math.sin(PI * Math.pow(u * .94 + .05, .7)) * (lod ? 1.25 : .55), s = (v - .5) * 2; return [s * w, p[1] - Math.abs(s) * w * .45, p[2], .06 + u * .28]; }, lod ? 4 : 7, 2, (u, v) => mixc(dk, lt, .25 + u * .5 + (v === .5 ? .25 : 0)));
       if (!lod) for (let k = 1; k < 13; k++) for (const s of [-1, 1]) { const t = k / 13, p = cur(t), q = cur(t + .1), l = .95 * Math.sin(PI * Math.pow(t * .9 + .08, .75)), c = mixc(dk, lt, .2 + t * .5 + R() * .25), sw = .08 + t * .3; const A = b.vert(0, p[1], p[2], s * .3, 1, .1, c, sw), B = b.vert(0, q[1], q[2], s * .3, 1, .1, c, sw), D = b.vert(s * l, p[1] - l * .52, q[2] + .28, s * .3, 1, .2, mixc(c, lt, .4), sw + .08); b.tri(A, B, D); b.tri(D, B, A); }
@@ -95,6 +95,7 @@ function buildMeshes() {
     }
   };
   mk('palm', (b, R) => palm(b, R, 0)); mk('palm_l', (b, R) => palm(b, R, 1));
+  mk('palmbent', (b, R) => palm(b, R, 0, 2.5, 9, .3)); mk('palmbent_l', (b, R) => palm(b, R, 1, 2.5, 9, .3));
   const tree = (nm, dk, lt, blobs, sz, n, th, extra) => { for (const lod of [0, 1]) mk(nm + (lod ? '_l' : ''), (b, R) => {
     b.tube([[0, -.2, 0], [.08, th * .4, .05], [-.05, th * .75, 0], [0, th + .6, 0]], [.42, .27, .23, .16], lod ? 5 : 8, t => mixc(C(0x5e432c), C(0x8d6a47), t)); if (!lod) for (const [x, y, z] of blobs) b.tube([[0, th * .7, 0], [x * .5, lerp(th * .8, y, .5), z * .5], [x, y, z]], [.17, .12, .07], 5, () => C(0x6d5036));
     for (const [x, y, z, r] of blobs) { if (lod) { b.push(aT(x, y, z)); b.s = .05; b.ico(r, 1, .2, 2.5, x + 9, N => mixc(dk, lt, smooth(-.8, 1, N[1]) * .85), 0, [1.02, .85, 1.02]); b.pop(); b.s = 0; } else b.leafBall(x, y, z, r, n, dk, lt, sz); } if (extra) extra(b, R, lod); }); };
@@ -137,8 +138,14 @@ function buildMeshes() {
   mk('umbrella', b => { b.weave(CLOTH.tumpal, 3, 1.2); b.col(WOOD).cyl(.05, .04, 2.7, 6); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, c = (k + 1) / 12 * TAU, P = (r, y, t) => [Math.sin(t) * r, y, Math.cos(t) * r], cc = k % 2 ? [1, 1, 1] : [.72, .72, .72]; b.face([P(1.6, 2.15, a), P(1.6, 2.15, c), P(0, 2.85, a)], cc, 1); b.face([P(1.6, 1.95, a), P(1.6, 1.95, c), P(1.6, 2.15, c), P(1.6, 2.15, a)], [1, .85, .4], 1); } b.col(GOLD).push(aT(0, 2.85, 0)).ball(.1, 6).pop(); });
   mk('nets', b => { b.col(WOOD); for (const x of [-1.5, 1.5]) b.push(aT(x, 0, 0)).cyl(.07, .06, 2.1, 6).pop(); b.box(3.2, .08, .08, 0, 2, 0); for (let i = 0; i < 9; i++) b.col(0xd8cfb0).box(.03, 1.5 + Math.sin(i) * .2, .03, -1.3 + i * .32, .45, 0); for (let i = 0; i < 5; i++) b.box(2.7, .03, .03, 0, .6 + i * .3, 0); b.col(0xe85a3a); for (let i = 0; i < 4; i++) b.push(aT(-1 + i * .7, .5, 0)).ball(.1, 6).pop(); });
   const hull = (b, L, w, h, c1, c2) => { b.surf((u, v) => { const k = u * 2 - 1, W = w * Math.pow(Math.max(0, 1 - k * k), .55), a = (v - .5) * PI; return [Math.sin(a) * W, -Math.cos(a) * h * (1 - .3 * k * k) + h * .55 + k * k * k * k * .75, k * L]; }, 16, 8, (u, v) => (v < .12 || v > .88) ? c2 : c1); };
-  mk('canoe', b => { b.weave(CLOTH.tumpal, 22, 6); hull(b, 2.9, .55, .7, [1, 1, 1], [1.4, 1.3, 1]); b.weave(); b.col(WOOD).box(.9, .07, .3, 0, .22, -.8).box(.9, .07, .3, 0, .22, .7); for (const s of [-1, 1]) { b.col(0xe8dcb8); b.tube([[s * 1.7, .05, -1.8], [s * 1.75, -.05, 0], [s * 1.7, .05, 1.9]], [.05, .1, .04], 6); } b.col(WOOD); for (const z of [-1, 1]) b.tube([[-1.72, .05, z], [-.8, .5, z], [.8, .5, z], [1.72, .05, z]], .045, 5); });
-  mk('boat', b => { b.weave(CLOTH.tumpal, 26, 6); hull(b, 3.6, .8, .95, C(0x23285e), C(0xe39a26)); b.weave(); b.col(WOOD).box(1.35, .07, .4, 0, .25, -1.4).box(1.35, .07, .4, 0, .25, .9); b.box(1.2, .06, 4.2, 0, -.12, 0); for (const s of [-1, 1]) { b.col(0xf0e4c0); b.tube([[s * 2.3, .25, -2.5], [s * 2.4, 0, 0], [s * 2.3, .3, 2.7]], [.07, .14, .05], 7); } b.col(DWOOD); for (const z of [-1.3, 1.3]) b.tube([[-2.35, .05, z], [-1.1, .65, z], [1.1, .65, z], [2.35, .05, z]], .06, 6); b.push(aT(0, 0, .5)).cyl(.09, .05, 6.3, 7).pop(); for (const s of [1, -1]) { b.col([1, 1, 1]); b.push(aT(s * .47, .52, 2.75)); b.ball(.15, 8, .5, 1, 1.2); b.col(0x111111); b.ball(.08, 6, 1.1, 1, 1); b.pop(); } });
+  mk('canoe', b => { // beached jukung: mast with a furled sail, low straight outriggers
+    hull(b, 3.3, .46, .62, [1, 1, 1], [2.2, 2.0, 1.5]); b.col(WOOD).box(.8, .07, .3, 0, .22, -1.0).box(.8, .07, .3, 0, .22, 1.0);
+    for (const s of [-1, 1]) { b.col(0xd8c48c); b.tube([[s * 1.35, -.08, -2.3], [s * 1.38, -.14, 0], [s * 1.35, -.02, 2.4]], [.05, .08, .04], 6); }
+    b.col(WOOD); for (const z of [-1, 1]) b.push(aT(0, .27, z)).box(2.76, .06, .07, 0, 0, 0).pop(); for (const s of [-1, 1]) for (const z of [-1, 1]) b.box(.05, .4, .05, s * 1.36, -.12, z);
+    b.col(DWOOD); b.tube([[0, 0, .7], [0, 4.6, .55]], [.07, .04], 6); b.tube([[0, 1.0, .75], [0, 3.6, -2.3]], .045, 5);
+    b.col([1, 1, 1]).weave(CLOTH.parang, 3, 1.4); b.tube([[0, 1.15, .55], [0, 1.9, -.35], [0, 2.75, -1.35], [0, 3.55, -2.25]], [.08, .20, .17, .05], 8); b.weave();
+  });
+  mk('boat', b => { b.weave(CLOTH.tumpal, 26, 6); hull(b, 3.6, .8, .95, C(0x23285e), C(0xe39a26)); b.weave(); b.col(WOOD).box(1.35, .07, .4, 0, .25, -1.4).box(1.35, .07, .4, 0, .25, .9); b.box(1.2, .06, 4.2, 0, -.12, 0); for (const s of [-1, 1]) { b.col(0xf0e4c0); b.tube([[s * 2.3, .25, -2.5], [s * 2.4, 0, 0], [s * 2.3, .3, 2.7]], [.07, .14, .05], 7); } b.col(DWOOD); for (const z of [-1.3, 1.3]) b.tube([[-2.35, .12, z], [-1.1, .42, z], [1.1, .42, z], [2.35, .12, z]], .06, 6); b.push(aT(0, 0, .5)).cyl(.09, .05, 6.3, 7).pop(); for (const s of [1, -1]) { b.col([1, 1, 1]); b.push(aT(s * .47, .52, 2.75)); b.ball(.15, 8, .5, 1, 1.2); b.col(0x111111); b.ball(.08, 6, 1.1, 1, 1); b.pop(); } });
   mk('scarecrow', b => { b.col(BARK).cyl(.06, .05, 2, 5); b.push(aT(-.8, 1.35, 0), aRZ(-PI / 2)).cyl(.04, .04, 1.6, 5).pop(); b.col([1, 1, 1]).box(.6, .8, .3, 0, .75, 0, .8); b.push(aT(-.55, 1.35, 0)); b.box(.6, .25, .24, 0, -.12, 0); b.pop(); b.push(aT(.55, 1.35, 0)); b.box(.6, .25, .24, 0, -.12, 0); b.pop(); b.col(0xe8d090); b.push(aT(0, 1.85, 0)).ball(.22, 8).pop(); b.col(0xd8a850).push(aT(0, 1.95, 0)); b.lathe([[.55, 0], [.3, .15], [0, .42]], 10); b.pop(); b.col(0x222222).box(.05, .06, .05, -.08, 1.86, .2).box(.05, .06, .05, .08, 1.86, .2); });
   mk('sluice', b => { b.col(STONE).box(.7, 1.6, 1, -1, -.4, 0, .85).box(.7, 1.6, 1, 1, -.4, 0, .85); b.col(DWOOD).box(.14, 2.3, .14, -.75, -.2, 0).box(.14, 2.3, .14, .75, -.2, 0).box(1.9, .16, .2, 0, 2, 0); b.col(GOLD); b.push(aT(0, 2.2, 0), aRX(PI / 2)); b.lathe([[.3, -.04], [.36, 0], [.3, .04]], 10); b.pop(); b.col(0xa33a26).box(.08, .6, .08, 0, 1.9, .12); });
   mk('sluicegate', b => { b.col(0xc88a4a).box(1.35, 1.1, .1); b.col(DWOOD).box(1.4, .12, .14, 0, .2, 0).box(1.4, .12, .14, 0, .8, 0).box(.1, 1, .1, 0, 1.05, 0); });
