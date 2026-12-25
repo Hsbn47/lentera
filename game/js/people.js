@@ -21,6 +21,6 @@ function human(o) {
   if (o.hold) { const m = aMul(rh, o.hold === 'staff' ? (o.glide || o.swim ? aTRS(0, 0, 0, 1.4) : aTRS(0, 0, 0, o.atk > 0 ? 1.9 : 1.45 + sw2 * .25, 0, 0)) : aTRS(0, 0, 0, o.hold === 'rod' ? 1.0 : 1.4)); draw(o.hold, m, 1, 1, 1, 0); if (o.hold === 'staff') { draw('stafflamp', m, 1, 1, 1, 1.5 + E.night); return aPt(m, 0, .9, .28); } }
   return null;
 }
-const HERO = { skin: SK[1], top: hx(0x169a94), sleeve: hx(0xf6ead0), belt: hx(0xf2b430), skirt: hx(0xd4512a), pants: hx(0x2c3550), pants2: hx(0x2c3550), shoe: hx(0x7a4524), hair: hx(0x2a1a18), hairT: 'h_hairS', hat: 'h_caping', scarf: hx(0xf2472a) };
+const HERO = { skin: SK[1], top: hx(0x262c6e), sleeve: hx(0xe8d3a4), belt: hx(0xe39a26), skirt: hx(0xa8321a), pants: hx(0x1c1f3e), pants2: hx(0x1c1f3e), shoe: hx(0x7a4524), hair: hx(0x2a1a18), hairT: 'h_hairS', hat: 'h_caping', scarf: hx(0xd8341a) };
 const pal = (sk, top, skirt, hairT, o = {}) => ({ skin: SK[sk], top: hx(top), sleeve: hx(o.sl || top), skirt: skirt ? hx(skirt) : 0, belt: hx(o.belt || 0xf2b430), hairT, hair: hx(o.hc || 0x1a1412), pants: o.pants ? hx(o.pants) : 0, long: o.long, hat: o.hat, hatC: o.hatC ? hx(o.hatC) : 0, beard: o.beard, scarf: o.scarf ? hx(o.scarf) : 0 });
 

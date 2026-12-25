@@ -14,11 +14,11 @@ function prop(m, x, z, o = {}) {
 function setPropMatrix(p, m) { p.data.set(m); p.x = m[3]; p.y = m[7]; p.z = m[11]; }
 const lampAt = (x, y, z, o = {}) => { const l = { x, y, z, r: o.r || 13, c: o.c || [1, .55, .2], i: o.i || 1, size: o.size || 1, always: o.always || 0, on: 1 }; W.lamps.push(l); return l; };
 function lampPost(x, z, rot = 0) {
-  prop('lamppost', x, z, { rot, c: .18, ch: 3, g: 1, d: 260, r: 3 });
-  const y = groundH(x, z); lampAt(x + Math.sin(rot) * .62, y + 2.35, z + Math.cos(rot) * .62);
+  prop('lamppost', x, z, { rot, s: 1.5, c: .13, ch: 3, g: 1, d: 320, r: 3 });
+  const y = groundH(x, z); lampAt(x + Math.sin(rot) * .93, y + 3.5, z + Math.cos(rot) * .93, { r: 15 });
 }
 function lanternString(ax, ay, az, bx, by, bz, n) {
-  const pt = t => [lerp(ax, bx, t), lerp(ay, by, t) - Math.sin(t * PI) * hyp(bx - ax, bz - az) * .13, lerp(az, bz, t)], cols = [[1, .32, .12], [1, .62, .15], [.25, .8, .75], [1, .4, .5]];
+  const pt = t => [lerp(ax, bx, t), lerp(ay, by, t) - Math.sin(t * PI) * hyp(bx - ax, bz - az) * .13, lerp(az, bz, t)], cols = [[1, .24, .06], [1, .52, .12], [1, .38, .08], [.95, .66, .24]];
   let prev = pt(0); const N = n * 2;
   for (let i = 1; i <= N; i++) {
     const p = pt(i / N), L = Math.hypot(p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]), yaw = Math.atan2(p[0] - prev[0], p[2] - prev[2]), pit = -Math.asin((p[1] - prev[1]) / L);

@@ -6,7 +6,7 @@
 
 A 3D open-world adventure that runs offline in Chrome from plain files. The four shrine flames of a tropical archipelago have gone out. You are Raya, a young lampkeeper. Walk, swim, sail and glide wherever you like, rekindle the flames in any order, then wake the Great Lantern on Mount Surya.
 
-![Gliding over the lantern village toward Mount Surya](screenshots/01-glide-over-the-isles.jpg)
+![Arriving at the pier under the giant sky lantern](screenshots/01-arrival-under-the-sky-lantern.jpg)
 
 ## Play
 
@@ -35,6 +35,10 @@ Open `game/index.html` in desktop Chrome. There is no install, build, server or 
 - **HUD:** hearts, stamina, ember, coins, shrine progress, quest tracker, waypoint, live minimap, and a full map with fast travel to lit shrines. Both maps draw a gold route along the roads to your tracked quest.
 - **A living world:** day and night, rain, swaying grass, villagers, buffalo, goats, hens, gulls, butterflies, fireflies. Gloom creatures hunt after dark.
 - **Win and lose:** losing every heart returns you to the last lit shrine. Lighting the Great Lantern starts the festival ending, and you can keep exploring.
+
+## Art direction
+
+Indigo night, lantern amber, brick red and paddy green. Tongkonan saddle roofs, joglo pavilions, split gates and bamboo towers make the skyline. Shaders draw the batik on clothes, sails and flags, the mega mendung clouds and the ink outlines. Gloom creatures and Sang Kelam are wayang shadow puppets with burning eyes. A giant lantern hangs in the sky where the moon would be.
 
 ## Made from code
 
