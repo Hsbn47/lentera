@@ -27,7 +27,7 @@ const SRC = {
   terrain: [`layout(location=0) in vec3 a;uniform vec3 base;out vec3 P;void main(){ivec2 g=ivec2(base.xy)+ivec2(a.xy);float h=texelFetch(HT,clamp(g,ivec2(0),ivec2(512)),0).r;P=vec3(vec2(g)*2.5-640.,0.).xzy;P.y=h-a.z*base.z;gl_Position=VP*vec4(P,1.);}`,
     EMBOSS_GLSL + `in vec3 P;out vec4 o;void main(){
  vec4 T=texture(HT,hUV(P.xz)),S=texture(ST,wUV(P.xz)),B=texture(BT,wUV(P.xz));vec3 n=vec3(T.y,0.,T.z);n.y=sqrt(max(0.05,1.-dot(n.xz,n.xz)));
- vec4 a=texture(NT,P.xz*.045),b=texture(NT,P.xz*.19),e=texture(NT,vec2(P.x+P.z,P.y*2.2)*.05);float dt=(b.g-.5);
+ vec4 a=texture(NT,P.xz*.045),b=texture(NT,P.xz*.19);float dt=(b.g-.5);
  vec3 c=grassCol(P.xz,B)*(.78+dt*.7);
  float volc=B.r;float rk=smoothstep(.80,.66,n.y+(a.g-.5)*.22);
  // Cliffs: beds of stone seen from the side, as if cut with a chisel. Every bed has its own tone, a lit lip and a dark seam.

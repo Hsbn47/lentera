@@ -32,7 +32,7 @@ function headForm(k) { // k: { jaw, cheek, nose, wide, long }
     d -= .0105 * bump2(a - .045, y - .150, .024, .017);                          // eye sockets
     d += .0045 * bump2(a - .046, y - .180, .036, .012);                          // brow
     d += .0060 * (k.cheek || 1) * bump2(a - .064, y - .120, .028, .022);         // cheekbones
-    d += .0085 * bump2(x, y - .086, .026, .0065) + .0080 * bump2(x, y - .075, .021, .006) - .004 * bump2(x, y - .0805, .026, .0025); // lips
+    d += .0088 * bump2(x, y - .0805, .027, .0135);                              // the swell of the mouth; the lips are carved in the paint
     d += .0070 * bump2(x, y - .047, .022, .013);                                 // chin
     return [x, y, p[2] + d * edge];
   };
@@ -40,7 +40,7 @@ function headForm(k) { // k: { jaw, cheek, nose, wide, long }
 function buildHead(mk, name, face, k) {
   const f = headForm(k);
   mk('f_head_' + name, b => {
-    b.weave(face, 1, 1); const n0 = b.n; const back = behind(f), dense = v => { const q = 2 * v - 1, m = Math.abs(q); return .5 + Math.sign(q) * m * (.42 + .58 * m) / 2; }; b.surf((u, v) => back(u, dense(v)), 66, 72, undefined, 0); // most columns go to the face
+    b.weave(face, 1, 1); const n0 = b.n; const back = behind(f), dense = v => { const q = 2 * v - 1, m = Math.abs(q); return .5 + Math.sign(q) * m * (.42 + .58 * m) / 2; }; b.surf((u, v) => back(u, dense(v)), 54, 60, undefined, 0); // most columns go to the face
    
     for (let i = n0; i < b.n; i++) { const q = i * STRIDE; const x = b.v[q] * 10, z = b.v[q + 2]; b.v[q + 11] = z > .012 ? x : x + (x < 0 ? -1 : 1) * (.012 - z) * 20; b.v[q + 12] = b.v[q + 1] * 10; } // paint coordinates
     b.weave(CLOTH.skin, 3, 3); sculpt(b, [[.075, 0, -.020, .044, .042, .050], [.02, 0, -.020, .043, .042, .050], [-.03, 0, -.018, .049, .048, .056], [-.075, 0, -.016, .066, .058, .066]], 5, 14);
