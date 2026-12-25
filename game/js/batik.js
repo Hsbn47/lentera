@@ -21,14 +21,16 @@ const INKED = /^(gapura|deck|moor|lampstaff|lamp_|rack|kain_|jukung|basket|coir|
 const INK_GLSL = `
 // Contact shade: a point that lies deeper than its surroundings on both sides sits in a crease and gets less light.
 float crease(vec2 u){float d=abs(texture(A,u).a);if(d>60.)return 1.;float asp=float(textureSize(A,0).x)/float(textureSize(A,0).y),o=0.;for(int j=0;j<2;j++){float R=(j==0?.34:.13)/max(d,.6);for(int i=0;i<4;i++){float t=float(i)*.7854+float(j)*.39;vec2 k=vec2(cos(t)/asp,sin(t))*R;float a=d-abs(texture(A,u+k).a),b=d-abs(texture(A,u-k).a),lim=.5;a=a>0.?a*exp(-a*a*60.):max(a,-lim);b=b>0.?b*exp(-b*b*60.):max(b,-lim);o+=clamp((a+b)*(j==0?4.:7.)-.04,0.,1.);}}return 1.-.62*clamp(o*.22,0.,1.)*smoothstep(60.,22.,d);}
-float inkLine(vec2 u,vec2 px){float me=abs(texture(A,u).a),hit=0.;vec2 r=px*max(1.,float(textureSize(A,0).y)/620.);
- for(int i=0;i<8;i++){float t=float(i)*.7854;float n=texture(A,u+vec2(cos(t),sin(t))*r).a;if(n>0.&&me>n*1.035+.10)hit+=1./(1.+max(n-26.,0.)*.011);}
- return clamp(hit*.42,0.,1.);}
+// 1/distance is linear across any flat surface on screen, so a step in it is an edge and a slanted floor is not.
+float inkLine(vec2 u){ivec2 S=textureSize(A,0),c=ivec2(u*vec2(S));int R=max(1,int(float(S.y)/700.+.35));float hit=0.;
+ for(int i=0;i<2;i++){ivec2 k=i==0?ivec2(R,0):ivec2(0,R),lo=ivec2(0),hi=S-1;float a=texelFetch(A,clamp(c+k,lo,hi),0).a,b=texelFetch(A,clamp(c-k,lo,hi),0).a,a2=texelFetch(A,clamp(c+2*k,lo,hi),0).a,b2=texelFetch(A,clamp(c-2*k,lo,hi),0).a;
+  float p=abs(a),q=abs(b),n=min(p,q);if((p<q?a:b)<0.)continue;float s=(abs(1./p-1./q)-.5*abs(1./a2-1./b2))*2.*n,m=.035+.10/n;s=smoothstep(m*.7,m*1.8,s)*smoothstep(110.,60.,n)/(1.+max(n-18.,0.)*.045);hit+=s*s;}
+ return min(sqrt(hit),1.);}
 `;
 
 // Cirebon-style clouds: soft noise cut into stacked contour bands with a light rim on each.
 const CLOUD_GLSL = `
 vec4 clouds(vec3 d,vec3 lit,vec3 dark){vec2 u=d.xz/(d.y+.30);float t=misc.x*.0016;vec2 bend=(textureLod(NT,u*.04+t,3.).rg-.5)*.5;
  float big=textureLod(NT,(u+bend)*vec2(.030,.062)+t,3.).r,fine=textureLod(NT,(u+bend*1.6)*vec2(.085,.21)+t*1.7,2.).g,f=big*.74+fine*.26;
- float lo=mix(.53,.36,misc2.y),a=smoothstep(lo,lo+.20,f);return vec4(mix(lit,dark,smoothstep(.25,1.,a)*.6),a*mix(.42,.85,misc2.y)*smoothstep(.03,.30,d.y));}
+ float lo=mix(.53,.36,misc2.y),a=smoothstep(lo,lo+.20,f);return vec4(mix(lit,dark,smoothstep(.25,1.,a)*.6),a*mix(.34,.85,misc2.y)*smoothstep(.03,.30,d.y));}
 `;

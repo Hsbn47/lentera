@@ -4,18 +4,18 @@ function setupWorld() {
   const V = SPOT.village, D = W.dock; NPCS.length = FOES.length = ITEMSW.length = ANIM.length = CHESTS.length = SHARDS.length = INTER.length = 0; const R = RNG(77);
   const npc = (id, n, x, z, pl, o = {}) => { const p = { id, n, x, z, hx: x, hz: z, y: at(x, z).y, yaw: o.yaw || 0, yaw0: o.yaw || 0, pal: pl, s: o.s || 1, ph: 0, spd: 0, seed: NPCS.length * 1.7, ...o }; NPCS.push(p); return p; };
   npc('sari', 'Nenek Sari', V.x + 1.2, V.z + 8.5, pal(1, 0x7a3a8a, 0xb8863a, 'h_hairBun', { hc: 0xd8d4d0, long: 1, scarf: 0xf2c65a }), { yaw: .1, hold: 'cane', s: .92, main: 1 });
-  npc('jati', 'Pak Jati', V.x - .9, D.z0 + 23, pal(2, 0x3a6a9a, 0, 'h_hairS', { pants: 0x7a6448, hat: 'h_udeng', hatC: 0xd8442c, belt: 0x5a3822 }), { yaw: 2.6, job: 1, hold: 'ladle' });
+  npc('jati', 'Pak Jati', V.x - .9, D.z0 + 23, pal(2, 0x3a6a9a, 0, 'h_hairS', { pants: 0x7a6448, hat: 'h_udeng', hatC: 0xd8442c, belt: 0x5a3822, fig: 'made', dye: { shirt: [.34, .42, .60], kain: [1, .60, .40] } }), { yaw: 2.6, job: 1, hold: 'ladle' });
   npc('tini', 'Mbok Tini', V.x - 16.2, V.z - 9.7, pal(1, 0xe8643a, 0x3a8a5a, 'h_hairBun', { long: 1 }), { yaw: 1.0, job: 1, hold: 'ladle' });
   npc('loka', 'Juragan Loka', V.x + 16.2, V.z - 9.7, pal(3, 0x2a8a80, 0x6a3a5a, 'h_hairS', { hat: 'h_udeng', hatC: 0xf2b430, long: 1 }), { yaw: -1.0 });
   npc('bima', 'Bima', V.x - 6, V.z + 16, pal(1, 0xf2c23a, 0, 'h_hairS', { pants: 0x3a5a9a }), { s: .72, wander: 9, fast: 1 });
   npc('dewi', 'Dewi', SPOT.kite.x + 3, SPOT.kite.z - 4, pal(2, 0xf0608a, 0x3a4a8a, 'h_hairLong', { scarf: 0xffd84a }), { yaw: .6 });
   npc('tani', 'Pak Sawah', SPOT.farm.x - 2, SPOT.farm.z + 2, pal(2, 0xe8dcc0, 0, 'h_hairS', { pants: 0x5a6a4a, hat: 'h_caping' }), { yaw: 2.2 });
   npc('kirana', 'Kirana', SPOT.grove.x - 19, SPOT.grove.z + 9, pal(1, 0x3aa86a, 0xf0e0b0, 'h_hairLong', { scarf: 0xf26a2a }), { yaw: -1.4 });
-  npc('ujang', 'Mang Ujang', V.x + 13.8, D.z0 + 30.2, pal(2, 0x8a5a3a, 0, 'h_hairS', { pants: 0x4a6a8a, hat: 'h_caping', beard: 1 }), { yaw: .1, hold: 'rod', sit: 1 });
+  npc('ujang', 'Mang Ujang', V.x + 13.8, D.z0 + 30.2, pal(2, 0x8a5a3a, 0, 'h_hairS', { pants: 0x4a6a8a, hat: 'h_caping', beard: 1, fig: 'made', capped: 1, dye: { shirt: [.62, .50, .36], kain: [.60, .74, .92] } }), { yaw: .1, hold: 'rod', sit: 1 });
   const cols = [[0xf28a3a, 0x5a3a7a], [0x4ab0d8, 0xd84a3a], [0xe84a5a, 0xf2e0b0], [0x7ab83a, 0x8a4a2a], [0xf2d24a, 0x2a7a8a]]; const ln = ['Rini', 'Joko', 'Wulan', 'Bagas', 'Laras'];
   cols.forEach((c, i) => npc('v' + i, ln[i], V.x + Math.cos(i * 1.4) * 11, V.z + Math.sin(i * 1.4) * 11, pal(i % 4, c[0], c[1], ['h_hairBun', 'h_hairS', 'h_hairLong'][i % 3], { long: i % 2 === 0, hat: i === 1 ? 'h_udeng' : i === 3 ? 'h_caping' : 0, hatC: 0xd8442c }), { wander: 13 }));
   npc('sekar', 'Sekar', V.x - .95, D.z0 + 7.5, pal(1, 0xd8442c, 0x23285e, 'h_hairBun', { long: 1, scarf: 0xf2b430, fig: 'sekar' }), { yaw: .35 });
-  npc('made', 'Pak Made', V.x + 1.0, D.z0 + 4, pal(2, 0x23285e, 0xb8863a, 'h_hairS', { long: 1, hat: 'h_caping', fig: 'made' }), { yaw: -.5 });
+  npc('made', 'Pak Made', V.x + 6.3, D.z0 - 1.2, pal(2, 0x23285e, 0xb8863a, 'h_hairS', { long: 1, hat: 'h_caping', fig: 'made' }), { yaw: -.35 });
   npc('turtle', 'Old Karang', SPOT.tide.x - 10.5, SPOT.tide.z + 7, null, { yaw: -.8, big: 1 }); addSolid({ x: SPOT.tide.x - 10.5, z: SPOT.tide.z + 7, r: 2.1, y1: 6 });
   /* items lying in the world */
   const item = (k, x, z, o = {}) => ITEMSW.push({ k, x, z, y: at(x, z).y, re: 0, seed: R() * 9, ...o }), T = m => W.props.filter(p => p.m === m), dry = (x, z) => groundH(x, z) > .5;

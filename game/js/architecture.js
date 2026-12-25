@@ -1,6 +1,6 @@
 'use strict';
 /* LENTERA: Nusantara buildings: saddle roofs, joglo roofs, split gates, bamboo towers, tall lanterns */
-const TIMBER = hexLin(0x3a2016), REDWOOD = hexLin(0x74301a), BRICKRED = hexLin(0x94583a), GILT = hexLin(0xe39a26), IJUK = hexLin(0x33251f), RUST = hexLin(0x7c3018), ANDESITE = hexLin(0x625c62), CANE = hexLin(0xb58a3e), GLOW = [1, .50, .15];
+const TIMBER = hexLin(0x3a2016), REDWOOD = hexLin(0x6a3524), BRICKRED = hexLin(0x94583a), GILT = hexLin(0xa87a36), IJUK = hexLin(0x33251f), RUST = hexLin(0x67392a), ANDESITE = hexLin(0x625c62), CANE = hexLin(0x8f7648), GLOW = [1, .50, .15];
 
 // Tongkonan roof: the ridge runs along x, sags in the middle and rears up at both ends.
 function saddleRoof(b, o) {

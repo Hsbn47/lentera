@@ -23,5 +23,5 @@ function human(o) {
   return null;
 }
 const HERO = { fig: 'raya', skin: SK[1], top: hx(0x262c6e), sleeve: hx(0xe8d3a4), belt: hx(0xe39a26), skirt: hx(0xa8321a), pants: hx(0x1c1f3e), pants2: hx(0x1c1f3e), shoe: hx(0x7a4524), hair: hx(0x2a1a18), hairT: 'h_hairS', hat: 'h_caping', scarf: hx(0xd8341a) };
-const pal = (sk, top, skirt, hairT, o = {}) => ({ skin: SK[sk], top: hx(top), sleeve: hx(o.sl || top), skirt: skirt ? hx(skirt) : 0, belt: hx(o.belt || 0xf2b430), hairT, hair: hx(o.hc || 0x1a1412), pants: o.pants ? hx(o.pants) : 0, long: o.long, hat: o.hat, hatC: o.hatC ? hx(o.hatC) : 0, beard: o.beard, scarf: o.scarf ? hx(o.scarf) : 0, fig: o.fig });
+const pal = (sk, top, skirt, hairT, o = {}) => ({ skin: SK[sk], top: hx(top), sleeve: hx(o.sl || top), skirt: skirt ? hx(skirt) : 0, belt: hx(o.belt || 0xf2b430), hairT, hair: hx(o.hc || 0x1a1412), pants: o.pants ? hx(o.pants) : 0, long: o.long, hat: o.hat, hatC: o.hatC ? hx(o.hatC) : 0, beard: o.beard, scarf: o.scarf ? hx(o.scarf) : 0, fig: o.fig, capped: o.capped, dye: o.dye });
 

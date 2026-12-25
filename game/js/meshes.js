@@ -50,6 +50,7 @@ class MB {
     } return this;
   }
   surf(f, nu, nv, cf, two = 1) { // parametric sheet
+    if (this.lod) { nu = Math.max(2, Math.round(nu * this.lod)); nv = Math.max(4, Math.round(nv * this.lod)); }
     const g = [], e = .01; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = j / nv, p = f(u, v), u2 = u > .5 ? u - e : u + e, v2 = v > .5 ? v - e : v + e, a = f(u2, v), b = f(u, v2), su = u > .5 ? -1 : 1, sv = v > .5 ? -1 : 1; let N = vcross([(a[0] - p[0]) * su, (a[1] - p[1]) * su, (a[2] - p[2]) * su], [(b[0] - p[0]) * sv, (b[1] - p[1]) * sv, (b[2] - p[2]) * sv]); N = vnorm(N); g.push([p, N, cf ? cf(u, v) : this.c, p[3] === undefined ? this.s : p[3], u, v]); }
     for (const sd of two ? [1, -1] : [1]) { const id = g.map(([p, N, c, s, u, v]) => { this.U = u; this.V = v; return this.vert(p[0], p[1], p[2], N[0] * sd, N[1] * sd, N[2] * sd, c, s); }); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; if (sd > 0) this.quad(id[a], id[b], id[b + 1], id[a + 1]); else this.quad(id[a], id[a + 1], id[b + 1], id[b]); } }
     return this;
@@ -84,8 +85,7 @@ function buildMeshes() {
   /* ---------- plants ---------- */
   const banyan = (b, R, lod) => {
     const dk = C(0x0c301c), lt = C(0x497f2a); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, c = Math.cos(a), s = Math.sin(a); b.tube([[c * 2.1, -.3, s * 2.1], [c * 1.1, .7, s * 1.1], [c * .6, 3, s * .6], [c * 1.6, 6, s * 1.6], [c * 3.6, 7.6, s * 3.6]], [.35, .45, .55, .35, .16], lod ? 4 : 7, t => mixc(C(0x66503a), C(0x93785a), t)); }
-    const bl = [[0, 9.6, 0, 3.4]]; for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + .2; bl.push([Math.cos(a) * 4.2, 7.9 + (k % 2) * .8, Math.sin(a) * 4.2, 2.6]); }
-    for (const [x, y, z, r] of bl) lod ? (b.push(aT(x, y, z)), b.s = .05, b.ico(r, 2, .2, 2.5, x + 9, N => mixc(dk, lt, smooth(-.8, 1, N[1]) * .8), 0, [1.05, .75, 1.05]), b.pop(), b.s = 0) : b.leafBall(x, y, z, r, 170, dk, lt, .68, .72);
+    leafPad(b, 0, 9.4, 0, 3.6, 1.5, lod ? 14 : 130, { seg: lod ? 9 : 16, rings: 4, leaf: lod ? 1.2 : .62, wide: .34 }); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + .2, q = k % 2 ? 4.6 : 3.7; leafPad(b, Math.cos(a) * q, 7.7 + (k % 3) * .7, Math.sin(a) * q, k % 2 ? 2.2 : 2.7, 1.0, lod ? 9 : 80, { seg: lod ? 8 : 13, rings: 3, leaf: lod ? 1.1 : .58, wide: .34 }); }
     if (!lod) for (let k = 0; k < 26; k++) { const a = R() * TAU, r = R.r(2.4, 5.6), x = Math.cos(a) * r, z = Math.sin(a) * r, l = R.r(1.5, 4.5); b.s = .1; b.tube([[x, 7.4, z], [x + .05, 7.4 - l * .5, z], [x, 7.4 - l, z + .08]], [.05, .04, .015], 4, () => C(0x8f7a58)); b.s = 0; }
   };
   mk('banyan', (b, R) => banyan(b, R, 0)); mk('banyan_l', (b, R) => banyan(b, R, 1));
@@ -97,7 +97,7 @@ function buildMeshes() {
   mk('bamboo', (b, R) => bamboo(b, R, 0)); mk('bamboo_l', (b, R) => bamboo(b, R, 1));
   mk('deadtree', (b, R) => { const c = () => C(0x4a4148); b.tube([[0, -.2, 0], [.1, 1.4, 0], [-.1, 2.8, .1], [.3, 4.2, 0]], [.32, .22, .15, .05], 6, c); for (let k = 0; k < 6; k++) { const a = k * 1.9, y = 1.5 + k * .4; b.tube([[0, y, 0], [Math.cos(a) * .8, y + .6, Math.sin(a) * .8], [Math.cos(a) * 1.3, y + 1.5, Math.sin(a) * 1.3]], [.1, .06, .02], 4, c); } });
   /* ---------- buildings and shadow puppets have their own files ---------- */
-  buildArchitecture(mk); buildWayang(mk); buildFigures(mk); buildPierModels(mk); buildFlora(mk);
+  buildArchitecture(mk); buildWayang(mk); buildFigures((name, f) => { mk(name, f); mk(name + '_l', (b, R) => { b.lod = .40; f(b, R); }); }); buildPierModels(mk); buildFlora(mk);
   const lanternP = (b, r, h, n) => { const p = []; for (let k = 0; k <= n; k++) { const t = k / n, q = Math.pow(Math.sin(PI * (t * .8 + .1)), .7) * r; p.push([q, t * h]); if (k < n) p.push([q * 1.035, (t + .5 / n) * h]); } return p; };
   mk('biglantern', b => { b.col([1, .62, .28], 1); b.lathe(lanternP(b, 2.5, 5, 10), 16); b.col(GOLD); b.push(aT(0, -.15, 0)).cyl(1.3, 1.4, .3, 12).pop(); b.push(aT(0, 4.85, 0)).cyl(1.4, 1.2, .4, 12).pop(); });
   mk('lantern', b => { b.col(PAPER, 1); b.lathe(lanternP(b, .24, .4, 4), 10); b.col(0x3a2418).cyl(.12, .12, .05, 8, -.03).cyl(.12, .1, .06, 8, .39); b.col(0xe03a24); b.s = .1; b.box(.05, .2, .05, 0, -.24, 0); b.s = 0; });

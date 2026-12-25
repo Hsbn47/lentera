@@ -22,9 +22,9 @@ vec3 paintFace(vec3 c,vec2 p,int who){
  c=mix(c,eye,in_);
  float tail=smoothstep(.85,1.45,t),lash=edge(abs(e.y-up-tail*.045)-mix(.017,.004,tail)*(man?.6:1.15),w)*step(-1.02,t)*step(t,1.42);c=mix(c,ink,lash);
  c=mix(c,c*.55,.5*edge(abs(e.y-up-.050)-.005,w)*step(abs(t),.9));                    // fold of the lid
- float bt=(e.x+.01)/.30,by=.285+.060*(1.-bt*bt)-.028*bt+(man?-.02:0.);c=mix(c,man?vec3(.085,.075,.070):ink*1.6,edge(abs(e.y-by)-(man?.040:.026)*(1.-.75*smoothstep(-.5,1.,bt)),w)*step(abs(bt),1.)*.92);
+ float bt=(e.x+.01)/.30,by=.285+.060*(1.-bt*bt)+(man?-.012:who==14?.004:.034)*bt+(man?-.02:who==14?0.:-.018);c=mix(c,man?vec3(.085,.075,.070):ink*1.6,edge(abs(e.y-by)-(man?.040:.026)*(1.-.75*smoothstep(-.5,1.,bt)),w)*step(abs(bt),1.)*.92);
  c=mix(c,c*.50,.65*edge(length((vec2(abs(p.x)-.070,p.y-1.010))*vec2(1.,1.7))-.030,w*2.));  // nostrils
- float mw=man?.27:.235,mx=p.x/mw,mid=.800+(man?.020:.036)*mx*mx,q=p.y-mid;            // mouth
+ float mw=man?.27:.235,mx=p.x/mw,mid=.800+(man?.030:who==14?.044:.058)*mx*mx,q=p.y-mid;            // mouth
  vec3 lip=c*(who==14?vec3(1.02,.40,.34):man?vec3(.80,.62,.56):vec3(.98,.52,.44));
  float ul=.052*(1.-mx*mx)*(1.-.35*exp(-mx*mx*40.)),ll=-.070*(1.-mx*mx*1.25);
  c=mix(c,lip,edge(max(q-ul,ll-q),w)*step(abs(mx),1.)*.9);c=mix(c,c*.28,edge(abs(q)-.007,w)*step(abs(mx),1.06));
@@ -41,7 +41,7 @@ Mat matter(vec3 c,vec3 q){
  if(id<8){m.c=batik(c,q);if(id==4){vec2 g=fract(p)-.5;float r=length(g),a=atan(g.y,g.x);m.h=.016*smoothstep(.10,.28,abs(fract(r*5.-a*.31831)-.5))*step(r,.43);m.ao=.75;}
   else if(id==7){vec2 g=vec2(p.x+.5*mod(floor(p.y),2.),p.y),f=fract(g);m.h=.014*smoothstep(0.,.10,min(min(f.x,1.-f.x),min(f.y,1.-f.y)))+.010*M.g;m.c*=.8+.4*N.r;}
   else m.c*=.90+.20*M.g;return m;}
- if(id==8){float s=M.g,k=smoothstep(.07,.0,abs(N.g-.52))*smoothstep(.35,.6,N.r);m.c=c*mix(.66,1.22,s)*(.80+.42*N.r);float l=dot(m.c,vec3(.3,.6,.1));m.c=mix(m.c,vec3(l)*vec3(1.08,1.0,.90),.38*smoothstep(.45,.75,N.r));m.c*=1.-.62*k;m.h=.0045*s-.010*k;m.gloss=.05;return m;}
+ if(id==8){float s=M.g,k=smoothstep(.07,.0,abs(N.g-.52))*smoothstep(.35,.6,N.r);m.c=c*mix(.66,1.22,s)*(.80+.42*N.r);float l=dot(m.c,vec3(.3,.6,.1));m.c=mix(m.c,vec3(l)*vec3(1.08,1.0,.90),.38*smoothstep(.45,.75,N.r));m.c*=1.-.62*k;m.h=.0022*s-.0022*k;m.gloss=.05;return m;}
  if(id==9){vec2 g=floor(p),f=fract(p)-.5;float o=mod(g.x+g.y,2.);float a=o>.5?f.y:f.x,b=o>.5?f.x:f.y;float s=o>.5?rnd1(vec2(g.y,3.)):rnd1(vec2(g.x,9.));float pr=1.-4.*a*a,bd=1.-3.2*b*b;m.c=c*mix(.92,(.46+.62*pr*(.4+.6*bd))*(.76+.44*s),near);m.h=.0040*pr*bd*near;m.gloss=.10;return m;}
  if(id==10){float pit=smoothstep(.40,.28,M.g);m.c=c*(.62+.70*N.r)*(1.-.35*pit);m.h=.026*N.r+.010*M.g;m.ao=.95;return m;}
  if(id==11){float f=fract(p.y),rib=edge(min(f,1.-f)-.045,max(w,.01));m.c=mix(c*(.88+.22*N.g),c*.34,rib*.85);m.h=.010*(1.-pow(abs(f-.5)*2.,3.));return m;}
@@ -56,5 +56,5 @@ Mat matter(vec3 c,vec3 q){
  m.c=c*(.96+.08*N.r);m.gloss=.14;return m;}
 
 // Tilt the normal by the slope of the height field, measured on screen.
-vec3 emboss(vec3 n,vec3 P,float h){vec3 a=dFdx(P),b=dFdy(P),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}
+vec3 emboss(vec3 n,vec3 P,float h){vec3 a=dFdx(P),b=dFdy(P),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);float m=length(g),lim=abs(d)*.42;if(m>lim)g*=lim/m;return normalize(abs(d)*n-g);}
 `;

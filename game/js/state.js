@@ -1,8 +1,8 @@
 'use strict';
 /* LENTERA: items, player, boat, camera and quest state */
 const ITEMS = {
-  mango: { n: 'Mango', d: 'Sweet and sun-warm. Restores 1 heart.', use: 1 }, coconut: { n: 'Coconut', d: 'Refills stamina and ember.', use: 1 }, chili: { n: 'Fire Chili', d: 'Your flame burns twice as hot for 25 s.', use: 1 },
-  meal: { n: 'Rice Parcel', d: "Mbok Tini's best. Restores every heart.", use: 1 }, cracker: { n: 'Firecracker', d: 'Throw it. Loud, bright, very effective.', use: 1 },
+  mango: { n: 'Mango', d: 'Sweet and sun-warm. Restores one flame.', use: 1 }, coconut: { n: 'Coconut', d: 'Refills stamina and ember.', use: 1 }, chili: { n: 'Fire Chili', d: 'Your flame burns twice as hot for 25 s.', use: 1 },
+  meal: { n: 'Rice Parcel', d: "Mbok Tini's best. Restores every flame.", use: 1 }, cracker: { n: 'Firecracker', d: 'Throw it. Loud, bright, very effective.', use: 1 },
   plank: { n: 'Driftwood', d: 'Good boat timber, washed ashore. Pak Jati needs 4.' }, bamboo: { n: 'Cut Bamboo', d: 'Light and strong. Dewi needs 3 for a glider.' }, pearl: { n: 'Moon Pearl', d: 'It hums near the Tide Shrine. Find 3.' },
   glider: { n: 'Kite Glider', d: 'Press SPACE in mid-air to open or fold it.', key: 1 }, ember: { n: 'First Ember', d: 'The last living flame. Lights shrines. RIGHT-CLICK or F to throw fire.', key: 1 }
 };

@@ -12,7 +12,7 @@ function talkView(T) {
 }
 function camera(dt) {
   Cam.shake = Math.max(0, Cam.shake - dt * 1.6);
-  if (E.title) { const t = E.time * .035, bx = SPOT.village.x + 1.5 + Math.sin(t) * 2.2, bz = W.dock.z0 + 23.5 + Math.cos(t * .7) * 2; Cam.eye = [bx, 4.1 + Math.sin(t * 1.3) * .5, bz]; Cam.at = [SPOT.village.x + 22, 13.5, SPOT.village.z - 62]; Cam.fov = .86; Cam.yaw = PI; return; }
+  if (E.title) { const t = E.time * .035, bx = SPOT.village.x + 1.1 + Math.sin(t) * .8, bz = W.dock.z0 + 22 + Math.cos(t * .7) * .8; Cam.eye = [bx, 3.15 + Math.sin(t * 1.3) * .18, bz]; Cam.at = [SPOT.village.x - 21, 15.5, SPOT.village.z - 62]; Cam.fov = .86; Cam.yaw = PI; return; }
   if (E.cine > 0) { E.cine -= dt; const g = W.great, a = .55 - E.cine * .11; Cam.eye = [g.x + Math.sin(a) * 31, g.y + 1.5 - E.cine * .3, g.z + Math.cos(a) * 31]; Cam.at = [g.x, g.y + 4.5, g.z]; Cam.fov = 1.02; mouseDX = mouseDY = 0; return; }
   if (!UI.busy()) { Cam.yaw -= mouseDX * .0026; Cam.pitch = clamp(Cam.pitch + mouseDY * .0021, -.55, 1.25); const r = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), u = (K.ArrowDown ? 1 : 0) - (K.ArrowUp ? 1 : 0); Cam.yaw -= r * dt * 2.1; Cam.pitch = clamp(Cam.pitch + u * dt * 1.2, -.55, 1.25); if (r || u) lastMouse = performance.now(); } mouseDX = mouseDY = 0;
   const T = UI.dl && UI.dl.n, md = P.mode, want = (md === 'boat' ? 1.75 : md === 'glide' ? 1.5 : Boss ? 1.45 : 1) * Cam.dist; Cam.d = damp(Cam.d || want, want, 3, dt); let fx = P.x, fy = P.y + (md === 'swim' ? 1.3 : 1.72), fz = P.z; if (!T) { fx += P.vx * .10; fz += P.vz * .10; } let yaw = Cam.yaw, pit = Cam.pitch, d = Cam.d;
