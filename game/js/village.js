@@ -1,6 +1,6 @@
 'use strict';
 /* LENTERA: Teluk Lentera, the starting village: houses, plaza, market, pier and the tall skyline */
-const DYES = [[.68, .17, .10], [.76, .45, .13], [.14, .16, .48], [.50, .10, .12], [.10, .30, .24]]; // brick, amber, indigo, maroon, paddy
+const DYES = [[.62, .34, .26], [.70, .56, .34], [.32, .39, .52], [.50, .28, .30], [.36, .46, .38]]; // brick, amber, indigo, maroon, paddy
 function buildVillage({ V, R, take, gate }) {
   W.houses = [];
   const roofs = [[1, .97, .92], [1.10, .98, .88], [.88, .90, .95], [1.02, .95, .86]];

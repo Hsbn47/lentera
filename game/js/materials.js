@@ -60,5 +60,9 @@ Mat matter(vec3 c,vec3 q){
  m.c=c*(.96+.08*N.r);m.gloss=.14;return m;}
 
 // Tilt the normal by the slope of the height field, measured on screen.
+`;
+
+// Relief from a height in metres, using only what the neighbouring pixels see.
+const EMBOSS_GLSL = `
 vec3 emboss(vec3 n,vec3 P,float h){vec3 a=dFdx(P),b=dFdy(P),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);float m=length(g),lim=abs(d)*.42;if(m>lim)g*=lim/m;return normalize(abs(d)*n-g);}
 `;
