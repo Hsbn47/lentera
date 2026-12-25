@@ -98,7 +98,7 @@ function buildPier({ V, take }) {
   let dz = V.z + 45; while (groundH(V.x, dz) > .9) dz++; const D0 = dz - 3, DL = 34, X = V.x, H = 1.5; W.dock = { x: X, z0: D0, z1: D0 + DL, y: H };
   for (let k = 0; k < 9; k++) prop('deck' + [0, 1, 2, 1, 0, 2, 0, 1, 2][k], X, D0 + 2 + k * 4 - (k === 8 ? 2 : 0), { y: H, d: 500, r: 5, rot: k % 2 ? PI : 0 }); for (let k = 0; k < 3; k++) prop('deck' + (k + 1) % 3, X + 5.4 + (k - .5) * 4 + 1.2, D0 + DL - 5, { y: H - .01, rot: PI / 2, d: 500, r: 5 });
   addPlat({ x: X, z: D0 + DL / 2, rot: 0, hw: 1.6, hd: DL / 2, top: H }); addPlat({ x: X + 8, z: D0 + DL - 5, rot: 0, hw: 8, hd: 1.6, top: H });
-  for (const [x, z, m, r, s] of [[1.78, 8.6, 0, 1.1, 1], [1.72, 19.4, 1, 2.0, 1.1], [-1.74, 16.2, 1, .4, .9], [1.80, 26.2, 0, 4.0, .92], [-1.78, 32.8, 0, 2.6, 1.05], [13.6, 27.4, 0, .3, .95], [8.4, 30.7, 1, 1, 1]]) { prop('moor' + m, X + x, D0 + z, { y: H, rot: r, s, d: 380, c: .15, ch: 1 }); }
+  for (const [x, z, m, r, s] of [[1.78, 8.6, 0, 1.1, 1], [1.74, 16.9, 1, 2.0, 1.02], [-1.74, 16.2, 1, .4, .9], [1.80, 26.2, 0, 4.0, .92], [-1.78, 32.8, 0, 2.6, 1.05], [13.6, 27.4, 0, .3, .95], [8.4, 30.7, 1, 1, 1]]) { prop('moor' + m, X + x, D0 + z, { y: H, rot: r, s, d: 380, c: .15, ch: 1 }); }
   /* one lamp for every boat; two boats are still out */
   const posts = [[-1.86, 2.2, 0, 1], [-1.94, 10.6, .3, 1.06], [-1.90, 23.4, -.2, .95], [-1.96, 32.0, .2, 1.02]]; for (const [x, z, r, s] of posts) prop('lampstaff', X + x, D0 + z, { y: H, rot: r, s, d: 380, c: .08, ch: 3 });
   lampLine(posts.map(([x, z, r, s]) => [X + x + .06, H + 3.36 * s, D0 + z]), [[0, .36, 0], [0, .72, 1], [1, .28, 0], [1, .56, 0], [2, .30, 1], [2, .74, 0]]);

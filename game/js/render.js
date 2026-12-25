@@ -7,7 +7,7 @@ const FRAME = `layout(std140) uniform F{mat4 VP;mat4 SM;vec4 cam;vec4 sunD;vec4 
 const HEAD = `#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DShadow;\n` + FRAME + `uniform sampler2D NT;uniform sampler2D HT;uniform sampler2D ST;uniform sampler2D BT;uniform sampler2DShadow SH;
 vec2 hUV(vec2 p){return ((p+640.)/2.5+.5)/513.;} vec2 wUV(vec2 p){return p/1280.+.5;}
 vec2 h22(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.xx+a.yz)*a.zy);}
-const vec3 MOON=vec3(-.3530,.2900,-.8895);
+const vec3 MOON=vec3(-.4320,.3000,-.8505);
 vec3 skyBase(vec3 d){float y=max(d.y,0.);vec3 c=mix(skyH.rgb,skyT.rgb,1.-exp(-y*mix(3.4,6.2,skyH.w)));float s0=dot(d,sunP.xyz),s=max(s0,0.);c+=vec3(1.,.40,.12)*(pow(s,6.)*.10+pow(s,48.)*.35)*sunP.w;float wide=s0*.5+.5;wide*=wide*wide;c+=vec3(.95,.42,.13)*wide*wide*.20*sunP.w*smoothstep(.2,1.,skyH.w)*exp(-y*4.5);float g=max(dot(d,MOON),0.);c+=vec3(1.,.42,.10)*(pow(g,18.)*.055+pow(g,200.)*.22)*(.10+.90*misc.w)*(.2+.8*sunC.w);return c;}
 vec3 grassCol(vec2 p,vec4 b){float n=texture(NT,p*.006).r,m=texture(NT,p*.031).g;vec3 c=mix(vec3(.030,.068,.028),vec3(.094,.132,.044),smoothstep(.3,.7,n));c=mix(c,vec3(.225,.195,.075),smoothstep(.55,.8,m)*.50);c=mix(c,vec3(.060,.112,.044),b.g*.75);c=mix(c,mix(vec3(.345,.262,.108),vec3(.235,.225,.085),m),b.b*.85);c=mix(c,vec3(.09,.075,.08),b.r);return c;}
 float shadow(vec3 p,vec3 n){vec4 q=SM*vec4(p+n*(.10+.22*(1.-max(dot(n,sunD.xyz),0.))),1.);vec3 s=q.xyz*.5+.5;float f=smoothstep(.98,.8,max(abs(q.x),abs(q.y)));if(f<=0.)return 1.;float t=1./float(textureSize(SH,0).x),r=0.;

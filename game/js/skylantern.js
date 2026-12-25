@@ -2,7 +2,7 @@
 /* LENTERA: the Sky Lantern: a giant lantern above the isles that fills with light, one tier per shrine flame */
 // Four paper tiers, lit from the bottom up. It hangs so far away that it is seen from every island.
 // Each lit tier also changes the night: Gloom sees less far, fewer of them come, and the ember refills faster.
-const SkyLantern = { dir: [-.3530, .2900, -.8895], far: 1500, size: 300, tiers: [0, 0, 0, 0], trail: 0, from: null };
+const SkyLantern = { dir: [-.4320, .3000, -.8505], far: 1500, size: 300, tiers: [0, 0, 0, 0], trail: 0, from: null };
 
 const lanternPower = () => S.step === 3 || E.title ? 1 : litN() / 4;
 const gloomSight = () => 1 - .4 * lanternPower();      // how far night creatures notice you

@@ -10,12 +10,16 @@ function talkView(T) {
   }
   return best;
 }
+// The first view: a little lower and further back, so the whole gate, the Sky Lantern and the
+// mountain each have room. It melts into the normal camera over the first steps down the pier.
+const ARRIVAL = { x: .95, z: 14.6, hour: 7.1, back: .8, tilt: .145 };
+function arriving() { return S.step === 0 && P.mode === 'walk' ? 1 - smooth(2, 15, hyp(P.x - W.dock.x - ARRIVAL.x, P.z - W.dock.z0 - ARRIVAL.z)) : 0; }
 function camera(dt) {
   Cam.shake = Math.max(0, Cam.shake - dt * 1.6);
   if (E.title) { const t = E.time * .035, bx = SPOT.village.x + 1.1 + Math.sin(t) * .8, bz = W.dock.z0 + 22 + Math.cos(t * .7) * .8; Cam.eye = [bx, 3.15 + Math.sin(t * 1.3) * .18, bz]; Cam.at = [SPOT.village.x - 21, 15.5, SPOT.village.z - 62]; Cam.fov = .86; Cam.yaw = PI; return; }
   if (E.cine > 0) { E.cine -= dt; const g = W.great, a = .55 - E.cine * .11; Cam.eye = [g.x + Math.sin(a) * 31, g.y + 1.5 - E.cine * .3, g.z + Math.cos(a) * 31]; Cam.at = [g.x, g.y + 4.5, g.z]; Cam.fov = 1.02; mouseDX = mouseDY = 0; return; }
   if (!UI.busy()) { Cam.yaw -= mouseDX * .0026; Cam.pitch = clamp(Cam.pitch + mouseDY * .0021, -.55, 1.25); const r = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), u = (K.ArrowDown ? 1 : 0) - (K.ArrowUp ? 1 : 0); Cam.yaw -= r * dt * 2.1; Cam.pitch = clamp(Cam.pitch + u * dt * 1.2, -.55, 1.25); if (r || u) lastMouse = performance.now(); } mouseDX = mouseDY = 0;
-  const T = UI.dl && UI.dl.n, md = P.mode, want = (md === 'boat' ? 1.75 : md === 'glide' ? 1.5 : Boss ? 1.45 : 1) * Cam.dist; Cam.d = damp(Cam.d || want, want, 3, dt); let fx = P.x, fy = P.y + (md === 'swim' ? 1.3 : 1.72), fz = P.z; if (!T) { fx += P.vx * .10; fz += P.vz * .10; } let yaw = Cam.yaw, pit = Cam.pitch, d = Cam.d;
+  const T = UI.dl && UI.dl.n, md = P.mode, first = arriving(), want = (md === 'boat' ? 1.75 : md === 'glide' ? 1.5 : Boss ? 1.45 : 1) * Cam.dist + first * ARRIVAL.back; Cam.d = damp(Cam.d || want, want, 3, dt); let fx = P.x, fy = P.y + (md === 'swim' ? 1.3 : 1.72), fz = P.z; if (!T) { fx += P.vx * .10; fz += P.vz * .10; } let yaw = Cam.yaw, pit = Cam.pitch - first * ARRIVAL.tilt, d = Cam.d;
   if (T) { if (Cam.talkTo !== T) { Cam.talkTo = T; Cam.talk = talkView(T); } fx = lerp(P.x, T.x, .74); fz = lerp(P.z, T.z, .74); fy = T.y + (T.big ? 1.5 : 1.22 * (T.s || 1)); yaw = Cam.talk.yaw; pit = .06; d = Cam.talk.d; } else Cam.talkTo = null;
   Cam.tf = damp(Cam.tf || 0, T ? 1 : 0, 5, dt); if (!T && Cam.tf < .02) Cam.tf = 0; Cam.fx = damp(Cam.fx === undefined ? fx : Cam.fx, fx, 11, dt); Cam.fy = damp(Cam.fy === undefined ? fy : Cam.fy, fy, 9, dt); Cam.fz = damp(Cam.fz === undefined ? fz : Cam.fz, fz, 11, dt); if (hyp(Cam.fx - fx, Cam.fz - fz) > 25) { Cam.fx = fx; Cam.fy = fy; Cam.fz = fz; Cam.ry = yaw; }
   Cam.ry = Cam.ry === undefined ? yaw : Cam.ry + angDiff(yaw, Cam.ry) * (1 - Math.exp(-(T || Cam.tf > 0 ? 4 : 17) * dt)); Cam.rp = damp(Cam.rp === undefined ? pit : Cam.rp, pit, T || Cam.tf > 0 ? 4 : 17, dt); Cam.rd = damp(Cam.rd || d, d, 6, dt);

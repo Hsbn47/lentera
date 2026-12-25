@@ -43,5 +43,5 @@ function setupWorld() {
   it({ x: W.great.x, z: W.great.z + 9.5, r: 7, on: () => S.step === 2 && !Boss, l: () => 'Raise the four flames', f: startBoss, h: 4 });
   Boat.x = V.x + 5.2; Boat.z = D.z0 + 33.4; Boat.yaw = PI / 2;
 }
-function resetPlayer() { const D = W.dock; Object.assign(P, { x: W.dock.x + .5, z: D.z0 + 13.5, y: 1.5, yaw: PI, mode: 'walk', vx: 0, vy: 0, vz: 0, dead: 0, st: 1, em: 1 }); Cam.yaw = PI - .13; Cam.pitch = .13; }
+function resetPlayer() { const D = W.dock; Object.assign(P, { x: D.x + ARRIVAL.x, z: D.z0 + ARRIVAL.z, y: 1.5, yaw: PI, mode: 'walk', vx: 0, vy: 0, vz: 0, dead: 0, st: 1, em: 1 }); Cam.yaw = PI - .025; Cam.pitch = .06; for (const k of ['d', 'rd', 'cd', 'ry', 'rp', 'fx', 'fy', 'fz']) Cam[k] = undefined; }
 
