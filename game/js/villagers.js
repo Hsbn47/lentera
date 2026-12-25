@@ -34,14 +34,29 @@ Object.assign(STANCE, {
   lad: { feet: [[-.086, -.016, -.30], [.104, .030, .36]], sway: -.026, tilt: .060, turn: .08, lean: -.02, hands: [[-.235, .795, .060], [.060, .985, -.170]] }
 });
 
+/* ---------- small habits ---------- */
+// Now and then a person at rest does one of these: which hand, where it goes, what the head and eyes do, and for how long.
+const HABIT = {
+  raya: [{ hand: 1, to: [.212, 1.500, .205], len: 2.8, nod: .06, look: .10, gy: -.4 }, { nod: -.20, look: .34, gx: .5, gy: .9, len: 3.4 }, { hand: 1, to: [-.045, 1.165, .165], len: 2.4, nod: .16, look: -.06, gy: -.8 }],
+  sekar: [{ hand: 1, to: [.075, 1.225, .315], len: 3.6, nod: .10, look: .16, gx: .3, gy: -.3 }, { hand: 0, to: [-.205, 1.335, -.005], len: 2.6, nod: .08, look: -.10, gy: -.5 }],
+  made: [{ hand: 0, to: [-.075, 1.215, .190], len: 3.2, nod: .10, look: .10, gx: .4 }, { len: 2.6, nod: -.10, look: .22, gx: .5, gy: .7, lean: -.03 }],
+  elder: [{ hand: 1, to: [.055, 1.085, .175], len: 3.0, nod: .12, look: .06, gy: -.3 }, { len: 2.8, nod: .10, look: -.20, gx: -.5 }],
+  folded: [{ hand: 0, to: [-.205, 1.335, -.005], len: 2.6, nod: .06, look: -.12, gy: -.5 }, { len: 3.0, nod: -.05, look: .26, gx: .7, gy: .3 }],
+  busy: [{ len: 2.6, nod: -.12, look: .24, gx: .6, gy: .4 }],
+  hip: [{ hand: 0, to: [-.165, 1.470, .130], len: 2.4, nod: .06, look: -.10 }, { len: 2.6, nod: .18, look: .34, gx: .6, gy: -.6 }],
+  tower: [{ len: 2.6, look: .16, gx: .7 }, { len: 2.4, look: -.14, gx: -.7 }],
+  yoke: [{ hand: 1, to: [.165, 1.470, .130], len: 2.6, nod: .08, look: .08 }],
+  lad: [{ hand: 0, to: [-.175, 1.395, .070], len: 2.4, nod: .10, look: -.12, gy: .4 }, { len: 2.2, nod: -.08, look: .28, gx: .8, gy: .5, lean: -.02 }]
+};
+
 /* ---------- heads and hair ---------- */
 function buildVillagers(mk, heads) {
   const C = hexLin, W1 = [1, 1, 1], dark = C(0x1b1412), women = heads.sekar;
   heads.sari = buildHead(mk, 'sari', CLOTH.sari, { jaw: .96, cheek: 1.5, nose: 1.0, wide: .97 }); heads.lad = buildHead(mk, 'lad', CLOTH.raya, { jaw: 1.10, cheek: .9, nose: 1.12, wide: 1.02 });
   const line = (front, back) => a => lerp(front, back, smooth(.22, .70, Math.abs(angDiff(a, 0)) / PI)) + .010 * Math.cos(a * 2);
-  mk('f_hair_sari', b => { b.col(C(0x8d857b)); hairShell(b, heads.sari, line(.250, .030), .013, 2); b.weave(CLOTH.hair, 3, 6); b.push(aT(0, .150, -.158), aRX(.2)); b.ball(.056, 14, 1.15, .95, .74); b.pop(); b.weave().col(C(DYE.soga)).tube([[-.090, .185, -.180], [.090, .120, -.185]], [.0045, .003], 5); });
-  mk('f_hair_long', b => { b.col(dark); hairShell(b, women, line(.244, .030), .016, 4); b.weave(CLOTH.hair, 1.2, 5); const plait = Array.from({ length: 15 }, (_, i) => { const t = i / 14; return [.018 * Math.sin(t * 5) - .02, lerp(.090, -.330, t), -.118 - .058 * Math.sin(Math.min(1, t * 3) * PI / 2) + .030 * t]; }); b.tube(plait, plait.map((_, i) => i > 13 ? .004 : (.034 - .012 * i / 14) * (1 + .20 * Math.sin(i * 2.4))), 9); b.weave(CLOTH.linen, 3, 3).col(C(DYE.madder)); b.push(aT(plait[12][0], plait[12][1], plait[12][2])); b.ball(.026, 8, 1, .7, 1); b.pop(); b.weave(); });
-  mk('f_hair_lad', b => { b.col(dark); hairShell(b, heads.lad, a => lerp(.236, .070, smooth(.24, .62, Math.abs(angDiff(a, 0)) / PI)) + .012 * Math.sin(a * 5), .017, 7); b.weave(CLOTH.hair, 1, 3); for (let i = 0; i < 7; i++) { const a = -1.0 + i * .30, r = .100; b.tube([[Math.sin(a) * r * .8, .300, Math.cos(a) * r * .7 - .01], [Math.sin(a) * r * 1.06, .285, Math.cos(a) * r * 1.02], [Math.sin(a + .15) * r * 1.14, .250 - .01 * (i % 3), Math.cos(a + .15) * r * 1.16]], [.020, .017, .003], 6); } b.weave(); });
+  mk('f_hair_sari', b => { b.col(C(0x8d857b)); hairShell(b, heads.sari, line(.250, .030), .013, 2); wisps(b, heads.sari, line(.250, .030), { seed: 8 }); b.weave(CLOTH.hair, 3, 6); b.push(aT(0, .150, -.158), aRX(.2)); b.ball(.056, 14, 1.15, .95, .74); b.pop(); b.weave().col(C(DYE.soga)).tube([[-.090, .185, -.180], [.090, .120, -.185]], [.0045, .003], 5); });
+  mk('f_hair_long', b => { b.col(dark); hairShell(b, women, line(.244, .030), .016, 4); wisps(b, women, line(.244, .030), { seed: 5 }); b.weave(CLOTH.hair, 1.2, 5); const plait = Array.from({ length: 15 }, (_, i) => { const t = i / 14; return [.018 * Math.sin(t * 5) - .02, lerp(.090, -.330, t), -.118 - .058 * Math.sin(Math.min(1, t * 3) * PI / 2) + .030 * t]; }); b.tube(plait, plait.map((_, i) => i > 13 ? .004 : (.034 - .012 * i / 14) * (1 + .20 * Math.sin(i * 2.4))), 9); b.weave(CLOTH.linen, 3, 3).col(C(DYE.madder)); b.push(aT(plait[12][0], plait[12][1], plait[12][2])); b.ball(.026, 8, 1, .7, 1); b.pop(); b.weave(); });
+  mk('f_hair_lad', b => { b.col(dark); hairShell(b, heads.lad, a => lerp(.236, .070, smooth(.24, .62, Math.abs(angDiff(a, 0)) / PI)) + .012 * Math.sin(a * 5), .017, 7); const brow = a => lerp(.236, .070, smooth(.24, .62, Math.abs(angDiff(a, 0)) / PI)) + .012 * Math.sin(a * 5); wisps(b, heads.lad, a => brow(a) + .012, { n: 17, from: -1.15, to: 1.15, len: .040, r: .0088, drift: .010, seed: 4, lift: .004 }); wisps(b, heads.lad, brow, { seed: 9 }); b.weave(); });
   mk('f_hair_cloth', b => { b.col(dark); hairShell(b, women, line(.232, .050), .010, 3); b.col(W1).weave(CLOTH.linen, 3, 3); b.surf((u, v) => { const a = v * TAU, back = .5 - .5 * Math.cos(a), low = lerp(.262, .085, smooth(.15, .85, back)), top = women(.001, v); let lo = 0, hi = 1; for (let i = 0; i < 11; i++) { const m = (lo + hi) / 2; women(m, v)[1] > low ? lo = m : hi = m; } const p = women(Math.max(.002, u * lo), v), l = Math.hypot(p[0], p[1] - .19, p[2] + .012) || 1, t = .022 + .004 * Math.sin(a * 6 + u * 9) * u; return [p[0] + p[0] / l * t, p[1] + (p[1] - .19) / l * t, p[2] + (p[2] + .012) / l * t + (top ? 0 : 0)]; }, 14, 44, undefined, 1); b.push(aT(0, .105, -.150)); b.ball(.030, 9, 1.3, .8, .8); b.pop(); for (const s of [-1, 1]) b.surf((u, v) => [s * (.012 + u * .050) + (v - .5) * .040, .100 - u * .110, -.160 - u * .012 + Math.sin(v * 5) * .004], 6, 4, undefined, 1); b.weave(); });
 
   /* ---------- clothes ---------- */
@@ -50,9 +65,9 @@ function buildVillagers(mk, heads) {
   kain('mega', { low: -.735, flare: .036, w: .99, seam: -.30, dip: 2.6, motif: CLOTH.mendung, su: 7, sv: 8, col: C(0x23405a), edge: C(0x6a4a2a), folds: .008 });
   kain('plaid', { top: .10, low: -.60, w: 1.22, flare: .050, belly: .045, seam: -.25, dip: 1.2, motif: CLOTH.lurik, su: 9, sv: 1, col: W1, edge: [.30, .28, .26], folds: .012 });
   kain('lad', { deep: 1.28, low: -.500, flare: .060, w: 1.0, seam: .30, dip: 2.0, motif: CLOTH.lurik, su: 9, sv: 1, col: W1, edge: [.30, .28, .26], folds: .012 });
-  const lad = ringForm([...TOP({ w: 1.02 }), [-.030, 0, 0, .124, .098, .090], [-.090, 0, -.002, .146, .116, .110], [-.150, 0, -.004, .156, .126, .122], [-.156, 0, -.004, .148, .118, .114]]);
-  mk('f_top_lad', b => { b.col(W1).weave(CLOTH.linen, 3, 3); b.surf(behind(lad), 28, 40, u => u > .95 ? [.45, .42, .40] : W1, 0); b.col([.40, .37, .35]); wrapBand(b, lad, t => [lerp(.075, .42, t), .010 * (1 - t)], .016, .005, 14); wrapBand(b, lad, t => [.064, lerp(.02, .98, t)], .014, .007, 18); b.weave(); });
-  mk('f_sleeve_lad', b => { b.col(W1).weave(CLOTH.linen, 3, 3); b.surf(ringForm([[.056, 0, 0, .001, .001, .001], [.046, 0, 0, .040, .042, .044], [.006, 0, 0, .056, .058, .059], [-.070, 0, 0, .056, .059, .057], [-.170, 0, 0, .060, .064, .062]]), 12, 16, u => u > .92 ? [.45, .42, .40] : W1, 1); b.weave(); });
+  const lad = ringForm([...TOP({ w: 1.02 }), [-.030, 0, 0, .116, .090, .084], [-.070, 0, 0, .110, .086, .082]]);
+  mk('f_top_lad', b => { b.col(W1).weave(CLOTH.linen, 3, 3); b.surf(behind(crease(lad, [[.80, .24, .0036], [.36, .16, .0024]], 6)), 32, 40, undefined, 0); b.col([.40, .37, .35]); wrapBand(b, lad, t => [lerp(.092, .51, t), .010 * (1 - t)], .016, .005, 14); wrapBand(b, lad, t => [.080, lerp(.02, .98, t)], .014, .007, 18); b.weave(); });
+  mk('f_sleeve_lad', b => { b.col(W1).weave(CLOTH.linen, 3, 3); b.surf(crease(ringForm([...CAP(1.02), [-.080, 0, 0, .055, .059, .057], [-.170, 0, 0, .060, .064, .062]]), [[.62, .40, .0030]], 3), 20, 16, u => u > .94 ? [.45, .42, .40] : W1, 1); b.weave(); });
 
   /* ---------- things they carry ---------- */
   mk('f_cane', b => { b.col(C(0x5b3a22)).weave(CLOTH.wood, 4, 4); b.tube([[.028, .055, -.050], [.020, .076, -.020], [0, .070, .012], [-.006, .020, .016], [.004, -.30, .004], [-.006, -.60, .010], [0, -.830, 0]], [.013, .017, .018, .017, .014, .013, .010], 8); b.weave(); });
