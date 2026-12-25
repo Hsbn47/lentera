@@ -13,6 +13,7 @@ function feedSkyLantern(shrine) { SkyLantern.trail = 7; SkyLantern.from = shrine
 
 function stepSkyLantern(dt) {
   const lit = lanternPower() * 4;
+  if (E.title) { SkyLantern.tiers.forEach((glow, i) => { if (!i || SkyLantern.tiers[i - 1] > .7) SkyLantern.tiers[i] = damp(glow, 1, 1.1, dt); }); return; } // on the title it fills from the bottom up
   SkyLantern.tiers.forEach((glow, i) => { SkyLantern.tiers[i] = running ? damp(glow, i < lit ? 1 : 0, SkyLantern.trail > 3 ? .5 : 2.5, dt) : +(i < lit); });
   if (SkyLantern.trail <= 0) return;
   SkyLantern.trail -= dt;
@@ -25,7 +26,7 @@ function showSkyLantern({ ex, ey, ez, T, N }) {
   const place = d => [ex + dir[0] * d, ey + dir[1] * d, ez + dir[2] * d];
   const body = aTRS(...place(far), 0, T * .035, Math.sin(T * .23) * .025, size), flicker = .06 * Math.sin(T * 1.7);
   draw('moonframe', body, 1, 1, 1, .62 + .38 * power, 0);
-  tiers.forEach((glow, i) => draw('moontier' + i, body, lerp(.20, 1, glow), lerp(.34, 1, glow), lerp(4.2, 1, glow), lerp(lerp(.40, .22, N), lerp(1, 1.3, N) + flicker, glow), 0));
+  tiers.forEach((glow, i) => draw('moontier' + i, body, lerp(.20, 1, glow), lerp(.34, .80, glow), lerp(4.2, .58, glow), lerp(lerp(.40, .22, N), lerp(.95, 1.12, N) + flicker, glow), 0));
   const halo = (.12 + .5 * N) * (.16 + 1.1 * power), [x, y, z] = place(far * 1.12);
   part(x, y, z, 0, 560, 560, 0, 0, .34 * halo, .085 * halo, .012 * halo, 0);
   part(x, y, z, 0, 1500, 1000, 0, 0, .05 * halo, .013 * halo, .004 * halo, 0);

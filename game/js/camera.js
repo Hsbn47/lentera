@@ -12,11 +12,14 @@ function talkView(T) {
 }
 // The first view: a little lower and further back, so the whole gate, the Sky Lantern and the
 // mountain each have room. It melts into the normal camera over the first steps down the pier.
+// The title: Raya sails home at nightfall. The Sky Lantern has the upper left to itself, the logo rests on dark water below it.
+const TITLE = { eye: [-50, 3.0, 418], at: [-59, 10.5, 340], fov: .86, hour: 19.05, boat: [-48.9, 396.5, 3.62] };
+function titleScene() { [Boat.x, Boat.z, Boat.yaw] = TITLE.boat; Boat.v = 0; Object.assign(P, { x: Boat.x - Math.sin(Boat.yaw) * 1.4, z: Boat.z - Math.cos(Boat.yaw) * 1.4, y: 0, yaw: Boat.yaw, mode: 'boat' }); SkyLantern.tiers = [0, 0, 0, 0]; E.title = 1; E.hour = TITLE.hour; }
 const ARRIVAL = { x: .95, z: 14.6, hour: 7.1, back: .8, tilt: .145 };
 function arriving() { return S.step === 0 && P.mode === 'walk' ? 1 - smooth(2, 15, hyp(P.x - W.dock.x - ARRIVAL.x, P.z - W.dock.z0 - ARRIVAL.z)) : 0; }
 function camera(dt) {
   Cam.shake = Math.max(0, Cam.shake - dt * 1.6);
-  if (E.title) { const t = E.time * .035, bx = SPOT.village.x + 1.1 + Math.sin(t) * .8, bz = W.dock.z0 + 22 + Math.cos(t * .7) * .8; Cam.eye = [bx, 3.15 + Math.sin(t * 1.3) * .18, bz]; Cam.at = [SPOT.village.x - 21, 15.5, SPOT.village.z - 62]; Cam.fov = .86; Cam.yaw = PI; return; }
+  if (E.title) { const t = E.time * .05, wide = clamp(innerWidth / innerHeight / 1.6, .8, 1.15), e = TITLE.eye, a = TITLE.at; Cam.eye = [e[0] + Math.sin(t) * 1.2, e[1] + Math.sin(E.time * .8) * .05, e[2] + Math.cos(t * .7) * .8]; Cam.at = [a[0], a[1] + Math.sin(E.time * .55) * .12, a[2]]; Cam.fov = TITLE.fov / Math.sqrt(wide); Cam.yaw = PI; return; }
   if (E.cine > 0) { E.cine -= dt; const g = W.great, a = .55 - E.cine * .11; Cam.eye = [g.x + Math.sin(a) * 31, g.y + 1.5 - E.cine * .3, g.z + Math.cos(a) * 31]; Cam.at = [g.x, g.y + 4.5, g.z]; Cam.fov = 1.02; mouseDX = mouseDY = 0; return; }
   if (!UI.busy()) { Cam.yaw -= mouseDX * .0026; Cam.pitch = clamp(Cam.pitch + mouseDY * .0021, -.55, 1.25); const r = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), u = (K.ArrowDown ? 1 : 0) - (K.ArrowUp ? 1 : 0); Cam.yaw -= r * dt * 2.1; Cam.pitch = clamp(Cam.pitch + u * dt * 1.2, -.55, 1.25); if (r || u) lastMouse = performance.now(); } mouseDX = mouseDY = 0;
   const T = UI.dl && UI.dl.n, md = P.mode, first = arriving(), want = (md === 'boat' ? 1.75 : md === 'glide' ? 1.5 : Boss ? 1.45 : 1) * Cam.dist + first * ARRIVAL.back; Cam.d = damp(Cam.d || want, want, 3, dt); let fx = P.x, fy = P.y + (md === 'swim' ? 1.3 : 1.72), fz = P.z; if (!T) { fx += P.vx * .10; fz += P.vz * .10; } let yaw = Cam.yaw, pit = Cam.pitch - first * ARRIVAL.tilt, d = Cam.d;
