@@ -101,7 +101,7 @@ const SRC = {
  float lc=TL(c),ln=TL(n),ls=TL(s),le=TL(e),lw=TL(w),mn=min(lc,min(min(ln,ls),min(le,lw))),mx=max(lc,max(max(ln,ls),max(le,lw)));if(k.w>.5&&mx-mn>max(.03,mx*.12)){vec2 dr=vec2(-(ln+lw)+(ls+le)*1.,(ln+le)-(ls+lw));dr=vec2(abs(ln-ls)>abs(le-lw)?1.:0.,abs(ln-ls)>abs(le-lw)?0.:1.)*px;c=c*.4+(texture(A,u+dr*.75).rgb+texture(A,u-dr*.75).rgb)*.3;}
  else c=max(c*1.16-(n+s+e+w)*.04,0.);
  c*=crease(u);
- c=mix(c,vec3(.020,.013,.014),inkLine(u)*.58);vec3 b=texture(B,u).rgb;c+=b*k.x;if(sunS.z>0.){vec3 g=vec3(0.);vec2 st=(sunS.xy-u)/18.;vec2 q=u;float a=1.;for(int i=0;i<18;i++){q+=st;g+=texture(B,q).rgb*a;a*=.93;}c+=g*sunS.z*.018;}
+ c=mix(c,vec3(.020,.013,.014),inkLine(u)*.58);vec3 b=texture(B,u).rgb;c+=b*k.x;if(sunS.z>0.){vec3 g=vec3(0.);vec2 st=(sunS.xy-u)/18.;vec2 q=u;float a=1.;for(int i=0;i<18;i++){q+=st;g+=texture(B,q).rgb*a;a*=.93;}g*=sunS.z*.018;c+=g*.2/(.2+max(g.r,max(g.g,g.b)));}
  c=aces(c*k.y);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.96);c=mix(c*vec3(.94,1.,1.07),c*vec3(1.015,1.,.98),smoothstep(.02,.55,l));c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.40);vec2 z=v*vec2(.62,.72);c*=1.-.42*dot(z,z)*dot(z,z)*k.z;c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)/255.;o=vec4(c,1.);}`]
 };
 const PR = {}; const VSQ = `out vec2 v;void main(){v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(v,0.,1.);}`;

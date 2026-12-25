@@ -4,11 +4,11 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Hsbn47/lentera/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/Hsbn47/lentera/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-**11 islands** in one open archipelago with **9 regions**, **17 characters with dialog**, **6 main quests, 2 side quests**, 4 shrines, **2 vehicles** (outrigger boat and kite glider), 2 kinds of night creature and **1 boss**, plus 18 hidden lights and 9 treasure chests to find.
+**11 islands** and **9 regions** in one open archipelago, with **17 characters with dialog**, **6 main quests**, **2 side quests**, **4 shrines**, an outrigger **boat** and a kite **glider**, **1 boss** and **18 hidden lights**. One mechanic is ours alone: a giant **Sky Lantern** hangs over every island, and it has **four tiers**. Each shrine flame you gather lights one more tier, from the bottom up. The fuller it burns, the less the Gloom sees of you at night and the faster your fire returns, so your progress is written in the sky wherever you stand.
 
-You are Raya, a young lampkeeper. The four shrine flames have gone out. Walk, swim, sail and glide wherever you like and rekindle them in any order. Each flame lights one tier of the giant **Sky Lantern**, which hangs over every island. The fuller it gets, the less the Gloom sees of you at night, and the faster your fire returns. When it is full, climb Mount Surya and wake the Great Lantern. The game is 3D and runs offline in Chrome from plain files.
+You are Raya, a young lampkeeper. The four shrine flames have gone out. Walk, swim, sail and glide wherever you like and rekindle them in any order. When the Sky Lantern is full, climb Mount Surya, face Sang Kelam and wake the Great Lantern. The game is 3D and runs offline in Chrome from plain files.
 
-![Raya gliding over the lantern village, with the rice terraces, Mount Surya and the Sky Lantern ahead](screenshots/01-gliding-over-the-open-island.jpg)
+![Raya arriving on the pier of Teluk Lentera: the saddle-roofed gate, Mount Surya and the Sky Lantern with two of its four tiers lit](screenshots/01-arrival-at-the-lantern-pier.jpg)
 
 ## Play
 

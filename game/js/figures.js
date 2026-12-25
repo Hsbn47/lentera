@@ -1,5 +1,5 @@
 'use strict';
-/* LENTERA: carved figures: sculpted bodies, hand-dyed clothes and natural poses for the people of the pier */
+/* LENTERA: the body every person is built from: sculpted form, hand-dyed clothes and natural poses */
 /* Built like wayang golek rod puppets: carved heads with painted faces, sloping shoulders, real hands, layered cloth. */
 
 /* ---------- sculpting ---------- */

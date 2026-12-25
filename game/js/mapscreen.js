@@ -1,6 +1,6 @@
 'use strict';
 /* LENTERA: the full world map: region names, shrines, quest route, legend and fast travel */
-const MAP_REACH = 510; // metres from the centre to the edge of the map
+const MAP_REACH = 560; // metres from the centre to the edge of the map: far enough to hold every island
 Object.assign(UI, {
   map() {
     const n = 960, g = $('#map').getContext('2d'), k = n / (2 * MAP_REACH), to = (x, z) => [(x + MAP_REACH) * k, (z + MAP_REACH) * k];

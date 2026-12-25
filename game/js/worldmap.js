@@ -1,5 +1,5 @@
 'use strict';
-/* LENTERA: painting the map from the real terrain */
+/* LENTERA: paints the world map from the real terrain, so map and island always match */
 let MAPC; // baked map canvas
 function buildMap() {
   MAPC = document.createElement('canvas'); MAPC.width = MAPC.height = 640; const g = MAPC.getContext('2d'), im = g.createImageData(640, 640), d = im.data;
