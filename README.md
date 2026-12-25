@@ -8,7 +8,7 @@
 
 You are Raya, a young lampkeeper. The four shrine flames have gone out. Walk, swim, sail and glide wherever you like and rekindle them in any order. Each flame lights one tier of the giant **Sky Lantern**, which hangs over every island. The fuller it gets, the less the Gloom sees of you at night, and the faster your fire returns. When it is full, climb Mount Surya and wake the Great Lantern. The game is 3D and runs offline in Chrome from plain files.
 
-![The pier at dusk, with the Sky Lantern half full and the quest tracker active](screenshots/01-pier-quest-and-sky-lantern.jpg)
+![Raya gliding over the lantern village, with the rice terraces, Mount Surya and the Sky Lantern ahead](screenshots/01-gliding-over-the-open-island.jpg)
 
 ## Play
 
