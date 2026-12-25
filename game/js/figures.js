@@ -111,13 +111,17 @@ function buildCloths(mk) {
   /* Sekar: fitted turmeric kebaya, long indigo kain */
   const sekar = ringForm([...TOP({ w: .92, chest: .017 }), [-.040, 0, 0, .118, .092, .092], [-.110, 0, -.003, .142, .112, .120], [-.150, 0, -.004, .150, .118, .126], [-.156, 0, -.004, .142, .110, .118]]);
   mk('f_top_sekar', b => {
-    b.col(C(DYE.jade)).weave(CLOTH.linen, 3, 3); b.surf(behind(sekar), 34, 44, undefined, 0); b.col(C(0xe6d6b0)).weave(CLOTH.tumpal, 26, 1);
-    for (const s of [-1, 1]) wrapBand(b, sekar, t => [lerp(.075, .985, t), s * lerp(.115, .006, smooth(0, .42, t)) + s * .05 * smooth(.62, 1, t)], .013, .006, 34); b.weave(CLOTH.linen, 3, 3); b.col(C(0x7a2f24)); b.surf((u, v) => { const p = sekar(lerp(.10, .40, u), lerp(-.098, .098, v) * (1 - u)); return [p[0], p[1], p[2] + .004]; }, 8, 6, undefined, 1); b.weave();
-    for (let i = 0; i < 3; i++) { const p = sekar(.52 + i * .11, 0); b.push(aT(p[0], p[1], p[2] + .012)).col(C(0xd8a040)); b.ball(.0085, 8, 1, 1, .6); b.pop(); } b.col(C(DYE.madder)).weave(CLOTH.linen, 3, 3); wrapBand(b, sekar, t => [lerp(.20, .68, smooth(0, 1, t)), lerp(-.23, -.79, t)], .040, .017, 24, .003); wrapBand(b, sekar, t => [lerp(.20, .68, smooth(0, 1, t)), lerp(-.23, .205, t)], .040, .017, 24, .003); b.weave();
+    b.col(W1).weave(CLOTH.linen, 3, 3); b.surf(behind(sekar), 34, 44, undefined, 0); b.weave();
   });
+  mk('f_trim_sekar', b => {
+    b.col(C(0xe6d6b0)).weave(CLOTH.tumpal, 26, 1);
+    for (const s of [-1, 1]) wrapBand(b, sekar, t => [lerp(.075, .985, t), s * lerp(.115, .006, smooth(0, .42, t)) + s * .05 * smooth(.62, 1, t)], .013, .006, 34); b.weave(CLOTH.linen, 3, 3); b.col(C(0x7a2f24)); b.surf((u, v) => { const p = sekar(lerp(.10, .40, u), lerp(-.098, .098, v) * (1 - u)); return [p[0], p[1], p[2] + .004]; }, 8, 6, undefined, 1); b.weave();
+    for (let i = 0; i < 3; i++) { const p = sekar(.52 + i * .11, 0); b.push(aT(p[0], p[1], p[2] + .012)).col(C(0xd8a040)); b.ball(.0085, 8, 1, 1, .6); b.pop(); } b.weave();
+  });
+  mk('f_sash_sekar', b => { b.col(W1).weave(CLOTH.linen, 3, 3); wrapBand(b, sekar, t => [lerp(.20, .68, smooth(0, 1, t)), lerp(-.23, -.79, t)], .040, .017, 24, .003); wrapBand(b, sekar, t => [lerp(.20, .68, smooth(0, 1, t)), lerp(-.23, .205, t)], .040, .017, 24, .003); b.weave(); });
   mk('f_kain_sekar', b => { buildKain(b, { low: -.745, flare: .034, w: .98, seam: .35, dip: 3.4, motif: CLOTH.kawung, su: 9, sv: 9, col: C(DYE.indigo), edge: C(0x6a4a2a), folds: .007 }); });
-  mk('f_sleeve_sekar', b => { b.col(C(DYE.jade)).weave(CLOTH.linen, 3, 3); b.surf(ringForm([[.052, 0, 0, .001, .001, .001], [.042, 0, 0, .035, .038, .040], [.004, 0, 0, .048, .051, .052], [-.080, 0, 0, .046, .049, .047], [-.170, 0, 0, .040, .041, .041], [-.250, 0, 0, .037, .037, .040], [-.262, 0, 0, .010, .010, .010]]), 14, 16, undefined, 0); b.weave(); });
-  mk('f_cuff_sekar', b => { b.col(C(DYE.jade)).weave(CLOTH.linen, 3, 3); b.surf(ringForm([[.022, 0, 0, .012, .012, .012], [.006, 0, 0, .036, .036, .040], [-.060, 0, 0, .038, .036, .038], [-.140, 0, 0, .033, .031, .032], [-.196, 0, 0, .035, .032, .033]]), 12, 16, (u) => u > .92 ? C(0xe6d6b0) : C(DYE.jade), 1); b.weave(); });
+  mk('f_sleeve_sekar', b => { b.col(W1).weave(CLOTH.linen, 3, 3); b.surf(ringForm([[.052, 0, 0, .001, .001, .001], [.042, 0, 0, .035, .038, .040], [.004, 0, 0, .048, .051, .052], [-.080, 0, 0, .046, .049, .047], [-.170, 0, 0, .040, .041, .041], [-.250, 0, 0, .037, .037, .040], [-.262, 0, 0, .010, .010, .010]]), 14, 16, undefined, 0); b.weave(); });
+  mk('f_cuff_sekar', b => { b.col(W1).weave(CLOTH.linen, 3, 3); b.surf(ringForm([[.022, 0, 0, .012, .012, .012], [.006, 0, 0, .036, .036, .040], [-.060, 0, 0, .038, .036, .038], [-.140, 0, 0, .033, .031, .032], [-.196, 0, 0, .035, .032, .033]]), 12, 16, (u) => u > .92 ? C(0xe6d6b0) : W1, 1); b.weave(); });
   /* Pak Made: open undyed shirt over a round belly, poleng cloth, udeng */
   const made = ringForm([...TOP({ w: 1.13, belly: .075 }), [-.030, 0, .004, .162, .172, .094], [-.090, 0, .002, .168, .165, .108], [-.140, 0, 0, .170, .150, .118], [-.146, 0, 0, .160, .140, .108]]);
   mk('f_top_made', b => {
@@ -147,10 +151,11 @@ function buildLanternPole(mk) {
 }
 function buildFigures(mk) {
   const heads = { raya: buildHead(mk, 'raya', CLOTH.raya, { jaw: .98, cheek: 1, nose: 1 }), sekar: buildHead(mk, 'sekar', CLOTH.sekar, { jaw: .90, cheek: 1.1, nose: .88, wide: .97 }), made: buildHead(mk, 'made', CLOTH.made, { jaw: 1.20, cheek: 1.3, nose: 1.32, wide: 1.06 }) };
-  buildLimbs(mk); buildCloths(mk); buildHeadwear(mk, heads); buildLanternPole(mk);
+  buildLimbs(mk); buildCloths(mk); buildHeadwear(mk, heads); buildLanternPole(mk); buildVillagers(mk, heads);
 }
 
 /* ---------- posing ---------- */
+const JADE = hexLin(DYE.jade), MADDER = hexLin(DYE.madder);
 const COMPLEXION = { raya: hexLin(0xa9713f), sekar: hexLin(0xb67c4c), made: hexLin(0x835a3c) };
 const BONE = { hip: .85, thigh: .400, shin: .385, ankle: .080, upper: .240, fore: .225 };
 function boneTo(a, b, front, s) { // matrix at a whose -y points to b
@@ -176,15 +181,15 @@ function swingLamp(tip) {
   for (const [k, v, a] of [['x', 'vx', ax], ['z', 'vz', az]]) { Swing[v] += (-Swing[k] * 34 - Swing[v] * 2.6 - (a - (Swing['l' + k] || 0)) * 1.1 + Math.sin(E.time * 1.9 + (k === 'x' ? 0 : 2)) * .55) * dt; Swing[k] = clamp(Swing[k] + Swing[v] * dt, -.9, .9); Swing['l' + k] = a; }
 }
 
-const NO_SHADOW = /_(lids|say|hair|hand|grip|sandal|gourd|cuff|udeng)/;
+const NO_SHADOW = /_(lids|say|hair|hand|grip|sandal|gourd|cuff|udeng|trim|sash)/;
 function figure(o) {
-  const who = o.pal.fig, tint = COMPLEXION[who], s = o.s || 1, t = E.time + (o.seed || 0), sp = o.spd || 0, ph = o.ph || 0, go = clamp(sp / 3.2, 0, 1), run = smooth(5.2, 9, sp), B = BONE, one = [1, 1, 1], dye = o.pal.dye || {};
-  const st = STANCE[o.talk && STANCE[who + 'Talk'] ? who + 'Talk' : who], flying = o.glide, free = !(o.air || o.glide || o.swim || o.sit || o.roll), still = (1 - go) * (free ? 1 : 0), breath = Math.sin(t * 1.5);
+  const wear = o.pal, who = wear.fig, hero = wear.hero, cut = wear.cut || who, face = wear.head || who, pose = wear.pose || who, tint = wear.skin || COMPLEXION[who], s = o.s || 1, t = E.time + (o.seed || 0), sp = o.spd || 0, ph = o.ph || 0, go = clamp(sp / 3.2, 0, 1), run = smooth(5.2, 9, sp), B = BONE, one = [1, 1, 1], dye = wear.dye || {}, shirt = dye.shirt || (who === 'sekar' ? JADE : one);
+  const st = STANCE[o.talk && STANCE[pose + 'Talk'] ? pose + 'Talk' : pose], keep = st.keep || [0, 0], flying = o.glide, free = !(o.air || o.glide || o.swim || o.sit || o.roll), still = (1 - go) * (free ? 1 : 0), breath = Math.sin(t * 1.5);
   const away = Math.hypot(o.x - Cam.eye[0], o.y - Cam.eye[1], o.z - Cam.eye[2]), lod = away > 11 ? '_l' : '', shade = away < 45; // past eleven metres a lighter model looks the same
   const D = (n, m, c = one, e = 0) => { if (!BATCH[n + '_l']) return draw(n, m, c[0], c[1], c[2], e); draw(n + lod, m, c[0], c[1], c[2], e, 0); if (shade && !NO_SHADOW.test(n)) castShadow(n + '_l', m); };
   contactShade(o.x, o.y, o.z, .44 * s, !free);
   /* where the hips are */
-  let root = aTRS(o.x, o.y, o.z, 0, o.yaw, o.bank || 0, s), hy = B.hip + (who === 'raya' ? .010 : -.012) * (1 - go) - go * .032 - run * .035, lean = lerp(st.lean, .05 + run * .20, go) + (o.lean || 0);
+  let root = aTRS(o.x, o.y, o.z, 0, o.yaw, o.bank || 0, s), hy = B.hip + (who === 'raya' ? .012 : -.012) * (1 - go) - go * .032 - run * .035, lean = lerp(st.lean, .05 + run * .20 + (pose === 'elder' ? .22 : 0), go) + (o.lean || 0);
   if (o.roll) { root = aMul(aT(o.x, o.y + .55 * s, o.z), aMul(aRY(o.yaw), aMul(aRX(o.roll * TAU), aT(0, -.55 * s, 0)))); hy = .52; lean = .9; }
   if (flying) { root = aMul(aT(o.x, o.y + 1.15, o.z), aMul(aRY(o.yaw), aMul(aRZ(o.bank || 0), aMul(aRX(.62), aT(0, -1.15, 0))))); lean = .10; }
   if (o.swim) { root = aMul(aT(o.x, o.y + .78, o.z), aMul(aRY(o.yaw), aMul(aRZ(Math.sin(ph) * .10), aMul(aRX(1.18), aT(0, -1.0, 0))))); lean = -.12; }
@@ -192,16 +197,18 @@ function figure(o) {
   const step = (ph / TAU) % 1, bounce = Math.abs(Math.sin(ph)) * (.022 + .035 * run) * go, sway = lerp(st.sway, Math.cos(ph) * .020, go), tilt = lerp(st.tilt, Math.cos(ph) * .045, go), twist = lerp(st.turn, Math.sin(ph) * (.12 + .14 * run), go);
   const pel = aMul(root, aTRS(sway * (free ? 1 : 0), hy + bounce + breath * .0012 * still, 0, 0, twist * .7, tilt)), chest = aMul(pel, aTRS(0, B.hip * .14, 0, lean + breath * .008 * still, -twist * 1.5, -tilt * 1.55));
   /* head */
-  const nod = (o.nod || 0) - lean * .75 - (o.swim ? .75 : 0) - (flying ? .45 : 0) + (o.talk ? Math.sin(t * 2.3) * .05 : Math.sin(t * .53) * .025), look = (o.look || 0) + twist * .8 + Math.sin(t * .37) * .10 * still, head = aMul(chest, aTRS(0, .338, -.004, nod, look, tilt * .7 + (o.talk ? Math.sin(t * 1.3) * .035 : 0)));
-  D('f_head_' + who, head, tint); D('f_hair_' + who, head); if ((t * .29 + .4 + (o.seed || 0)) % 1 < .028) D('f_lids_' + who, head, tint); if (o.talk && Math.sin(t * 15) + Math.sin(t * 9.3) > .2) D('f_say_' + who, head);
+  const nod = (o.nod || 0) - lean * .75 - (o.swim ? .75 : 0) - (flying ? .45 : 0) + (o.talk ? Math.sin(t * 2.3) * .05 : Math.sin(t * .53) * .025), look = (o.look || 0) + twist * .8 + Math.sin(t * .37) * .10 * still, head = aMul(chest, aTRS(0, .338, -.004, nod, look, tilt * .7 + (o.talk ? Math.sin(t * 1.3) * .035 : 0), wear.big || 1));
+  D('f_head_' + face, head, tint); D('f_hair_' + (wear.hair || who), head, dye.cloth); if ((t * .29 + .4 + (o.seed || 0)) % 1 < .028) D('f_lids_' + face, head, tint); if (o.talk && Math.sin(t * 15) + Math.sin(t * 9.3) > .2) D('f_say_' + face, head);
   /* clothes on the body */
-  D('f_top_' + who, chest, who === 'made' ? tint : one); if (who === 'made') { D('f_shirt_made', chest, dye.shirt); if (o.pal.capped) D('f_caping', aMul(head, aTRS(0, .216, -.024, -.12, 0, .05))); else D('f_udeng', head); }
-  const stride = go * Math.abs(Math.cos(ph)) * (who === 'raya' ? .34 + run * .30 : .16), kain = aMul(pel, o.sit ? aTRS(0, .02, .05, -1.02, 0, 0, 1.16, .84, 1.42) : flying || o.air ? aTRS(0, 0, -.01, .16, 0, 0, 1, 1, 1.12) : aTRS(0, 0, who === 'raya' ? .010 : 0, -.02 * go, 0, Math.sin(ph) * .03 * go - tilt * .75, 1 + go * .05, 1, (who === 'raya' ? 1.10 : 1) + stride)); D('f_kain_' + who, kain, dye.kain);
-  if (who === 'raya') {
+  D('f_top_' + cut, chest, who === 'made' ? tint : shirt); if (who === 'made') D('f_shirt_made', chest, shirt); if (who === 'sekar') { D('f_trim_sekar', chest); D('f_sash_sekar', chest, dye.sash || MADDER); }
+  if (wear.capped) D('f_caping', aMul(head, aTRS(0, .216, -.024, -.12, 0, .05))); else if (who === 'made' || wear.hat) D('f_udeng', head, dye.hat);
+  const stride = go * Math.abs(Math.cos(ph)) * (who === 'raya' ? .34 + run * .30 : .16), kain = aMul(pel, o.sit ? aTRS(0, .02, .05, -1.02, 0, 0, 1.16, .84, 1.42) : flying || o.air ? aTRS(0, 0, -.01, .16, 0, 0, 1, 1, 1.12) : aTRS(0, 0, who === 'raya' ? .010 : 0, -.02 * go, 0, Math.sin(ph) * .03 * go - tilt * .75, 1 + go * .05, 1, (who === 'raya' ? 1.10 : 1) + stride)); D('f_kain_' + (wear.kain || who), kain, dye.kain);
+  if (hero) {
     D('f_sling', chest, hexLin(DYE.madder)); D('f_caping', aMul(head, aTRS(.004, .222, -.030, -.19, .4, -.075))); D('f_gourd', aMul(pel, aTRS(.150, -.010, -.050, Math.sin(ph) * .20 * go, .3, .10 + Math.sin(ph) * .08 * go)));
     let m = aMul(chest, aTRS(-.135, .045, -.072, 0, .55, 0)); const fl = clamp(.05 + go * .42 + run * .45 + (o.air ? .7 : 0) + (flying ? .55 : 0), 0, 1.35), wind = .05 + E.wind * .05; for (let k = 0; k < 4; k++) { m = aMul(m, aRX(fl * (k ? .20 : .62) + Math.sin(t * (2.2 + fl * 4) - k * 1.0) * (wind + .07 * fl))); if (k === 3) D('f_tailend', m, hexLin(DYE.madder)); else D('f_tail', m, hexLin(DYE.madder)); m = aMul(m, aT(0, -.123, 0)); }
   }
   /* legs */
+  const lad = cut === 'lad'; // a boy's kain is long: his thighs never show
   const R3 = (x, y, z) => aPt(root, x, y, z), fwd = aDir(root, 0, 0, 1);
   for (const [i, sd] of [[0, -1], [1, 1]]) {
     const c = (step + i * .5) % 1, hold = lerp(.60, .40, run), A = (who === 'raya' ? .30 : .20) + .16 * run; let z, y = 0, pitch = 0, turn = lerp(st.feet[i][2], sd * .10, go), x = lerp(st.feet[i][0], sd * .075, go);
@@ -209,12 +216,12 @@ function figure(o) {
     z = lerp(st.feet[i][1], z, go); y *= go; pitch *= go; let ank = [x, B.ankle + y, z], knee = [sd * .05 + turn * .16, .05, 1];
     if (o.air) { ank = [sd * .10, sd > 0 ? .34 : .16, sd > 0 ? .10 : -.26]; pitch = .5; } if (flying) { ank = [sd * .075, .10 + Math.sin(t * 1.7 + sd) * .02, -.10]; pitch = .9; } if (o.sit) { ank = [sd * .13, hy - .34, .42]; pitch = -.1; } if (o.swim) { ank = [sd * .10, .12, Math.sin(t * 9 + sd * 1.6) * .16]; pitch = 1.1; } if (o.roll) { ank = [sd * .10, .26, .22]; }
     const hip = aPt(pel, sd * .074, -.02, 0), [kn, an] = bend(hip, R3(...ank), B.thigh * s, B.shin * s, aDir(root, ...knee)), kf = aDir(root, turn * .8, .02, 1);
-    if (who === 'raya' || o.sit) D('f_legU', boneTo(hip, kn, kf, s), tint); if (who !== 'sekar') D('f_legL', boneTo(who === 'made' && !o.sit ? mix3(hip, an, .52) : kn, an, kf, s), tint); const ft = aMul(aMul(root, aRY(turn)), aRX(pitch)); ft[3] = an[0]; ft[7] = an[1]; ft[11] = an[2]; D('f_foot', ft, tint); if (who !== 'sekar') D('f_sandal', ft);
+    if (who === 'raya' && !lad || o.sit || o.air || flying) D('f_legU', boneTo(hip, kn, kf, s), tint); if (who !== 'sekar') D('f_legL', boneTo((who === 'made' || lad) && !o.sit ? mix3(mix3(hip, an, .52), kn, lad ? go * .5 : 0) : kn, an, kf, s), tint); const ft = aMul(aMul(root, aRY(turn)), aRX(pitch)); ft[3] = an[0]; ft[7] = an[1]; ft[11] = an[2]; D('f_foot', ft, tint); if (who !== 'sekar') D('f_sandal', ft);
   }
   /* arms */
   const w = who === 'made' ? 1.13 : who === 'sekar' ? .92 : 1, pole = o.hold === 'staff', hands = st.hands.map(h => h.slice()), tw = Math.sin(ph); let dir = [-.05, 1, .035], grip = [0, 0];
-  hands[1] = mix3(hands[1], [.235 - .05 * run, .80 + .16 * run + .05 * tw * tw, .06 - tw * (.24 + .10 * run)], go); if (who !== 'raya') hands[0] = mix3(hands[0], [-.235 + .05 * run, .80 + .16 * run, .06 + tw * (.24 + .10 * run)], go);
-  if (who === 'sekar') { grip[1] = 1; hands[1][1] += Math.sin(t * .9) * .006; if (o.talk) hands[0][1] += Math.sin(t * 2.1) * .025; } if (who === 'made' && o.talk) hands[0][1] += Math.sin(t * 1.9) * .030;
+  if (!keep[1]) hands[1] = mix3(hands[1], [.235 - .05 * run, .80 + .16 * run + .05 * tw * tw, .06 - tw * (.24 + .10 * run)], go); if (!hero && !keep[0]) hands[0] = mix3(hands[0], [-.235 + .05 * run, .80 + .16 * run, .06 + tw * (.24 + .10 * run)], go);
+  if (st.grip) grip = st.grip.slice(); if (wear.carry === 'lamp') { grip[1] = 1; hands[1][1] += Math.sin(t * .9) * .006; } if (o.talk && !hero && !keep[0]) { hands[0] = who === 'made' ? hands[0] : mix3(hands[0], [-.190, 1.060, .265], .8); hands[0][1] += Math.sin(t * 2.0) * .028; }
   if (pole) { grip[0] = 1; hands[0] = mix3(hands[0], [-.215 + .03 * run, 1.02 + .05 * run + .012 * Math.sin(ph * 2), .185 + tw * .030], go); dir = mix3(dir, [-.24, 1, -.52 - run * .55], go); if (!free || flying) dir = [-.25, 1, -.4]; }
   if (o.air) { hands[0] = [-.30, 1.18, .16]; hands[1] = [.36, 1.22, .06]; } if (o.roll) { hands[0] = [-.16, .62, .30]; hands[1] = [.16, .62, .30]; }
   const work = o.job && !o.talk && free && go < .1; if (work) { const k = Math.pow(Math.abs(Math.sin(t * 2.4)), 1.6); hands[0] = [-.10, 1.00 + .26 * k, .27 - .05 * k]; hands[1] = [.13, 1.00, .28]; } // busy hands
@@ -222,14 +229,19 @@ function figure(o) {
   if (o.atk > 0 && pole) { const k = smooth(.08, .62, 1 - o.atk), f = o.combo % 2 ? -1 : 1, a = lerp(-1.55, 1.25, k) * f; hands[0] = [-.06 + Math.sin(a) * .30, 1.10 + .10 * (1 - k), .20 + Math.cos(a) * .20]; hands[1] = [.10 + Math.sin(a) * .20, 1.04, .26]; dir = [Math.sin(a) * 1.2, .28 + .5 * (1 - k), Math.cos(a) * 1.2]; }
   const hold = {}; for (const [i, sd] of [[0, -1], [1, 1]]) {
     const sh = aPt(chest, sd * .150 * w, .246, -.020); let goal = R3(...hands[i]); if (flying) goal = aPt(aTRS(o.x, o.y + 2.0, o.z, -.06, o.yaw, o.bank || 0, 1), sd * .46, -.30, .18);
-    const back = who === 'made' && !(o.talk && i === 0) && !go, [el, wr] = bend(sh, goal, B.upper * s, B.fore * s, aDir(root, back ? sd * 1 : sd * .75, back ? .1 : -.55, back ? -.25 : -.55)), front = aDir(root, sd * .5, .25, 1), sl = 'f_sleeve_' + who, side = i ? 'L' : 'R';
-    D('f_armU', boneTo(sh, el, front, s), tint); D(sl, boneTo(sh, el, front, s), dye.shirt); D('f_armL', boneTo(el, wr, front, s), tint); if (who === 'sekar') D('f_cuff_sekar', boneTo(el, wr, front, s));
-    const fore = vnorm([wr[0] - el[0], wr[1] - el[1], wr[2] - el[2]]); let axis; if (grip[i] && who === 'raya' || flying) { axis = flying ? aDir(root, 1, 0, 0) : aDir(root, ...dir).map(v => -v); } else if (grip[i]) axis = aDir(root, 1, 0, .2); else axis = i ? aDir(root, 0, -.1, 1) : aDir(root, 0, .1, -1);
-    if (!grip[i] && i === 1 && who === 'raya' && still > .5 && !o.talk) axis = aDir(root, -.35, .95, .1); if (!grip[i] && o.talk && i === 0 && who !== 'raya') axis = aDir(root, -.75, -.1, -.6);
+    const back = pose === 'made' && !(o.talk && i === 0) && !go, [el, wr] = bend(sh, goal, B.upper * s, B.fore * s, aDir(root, back ? sd * 1 : sd * .75, back ? .1 : -.55, back ? -.25 : -.55)), front = aDir(root, sd * .5, .25, 1), sl = 'f_sleeve_' + cut, side = i ? 'L' : 'R';
+    D('f_armU', boneTo(sh, el, front, s), tint); D(sl, boneTo(sh, el, front, s), shirt); D('f_armL', boneTo(el, wr, front, s), tint); if (who === 'sekar') D('f_cuff_sekar', boneTo(el, wr, front, s), shirt);
+    const fore = vnorm([wr[0] - el[0], wr[1] - el[1], wr[2] - el[2]]); let axis; if (grip[i] && (hero || st.rod) || flying) { axis = flying ? aDir(root, 1, 0, 0) : aDir(root, ...dir).map(v => -v); } else if (grip[i]) axis = aDir(root, 1, 0, .2); else axis = i ? aDir(root, 0, -.1, 1) : aDir(root, 0, .1, -1);
+    if (!grip[i] && i === 1 && hero && still > .5 && !o.talk) axis = aDir(root, -.35, .95, .1); if (!grip[i] && o.talk && i === 0 && !hero) axis = aDir(root, -.75, -.1, -.6);
     const y = fore.map(v => -v), z = vnorm(vcross(axis, y)), x = grip[i] || flying ? axis : vcross(y, z), y2 = grip[i] || flying ? vcross(z, x) : y, m = [x[0] * s, y2[0] * s, z[0] * s, wr[0], x[1] * s, y2[1] * s, z[1] * s, wr[1], x[2] * s, y2[2] * s, z[2] * s, wr[2]]; D((grip[i] || flying ? 'f_grip' : 'f_hand') + side, m, tint); hold[side] = m;
   }
   /* what they carry */
-  if (who === 'sekar') { const q = aPt(hold.L, 0, -.090, .026), m = aTRS(q[0], q[1], q[2], Math.sin(t * 1.3) * .05, o.yaw, Math.sin(t * 1.1) * .06, s); D('f_handlamp', m, one, .75); return null; }
+  const upright = (n, p, k = 1) => D(n, aTRS(p[0], p[1], p[2], 0, o.yaw, 0, s * k));
+  if (wear.carry === 'cane') { const g = aPt(hold.R, 0, -.085, .028); upright('f_cane', [g[0], Math.max(g[1], o.y + .81 * s), g[2]], (g[1] - o.y) / s / .83); }
+  if (wear.carry === 'tower') upright('f_tower', aPt(head, 0, .312, -.014));
+  if (wear.carry === 'pannier') D('f_pannier', aMul(pel, aTRS(.262, .075, .060, 0, .4, -.10)));
+  if (wear.carry === 'yoke') { const q = aPt(chest, -.118, .318, -.015); D('f_yoke', aTRS(q[0], q[1] + Math.abs(Math.sin(ph)) * .02 * go, q[2], Math.sin(ph * 2) * .03 * go, o.yaw - .10, 0, s)); }
+  if (wear.carry === 'lamp') { const q = aPt(hold.L, 0, -.090, .026), m = aTRS(q[0], q[1], q[2], Math.sin(t * 1.3) * .05, o.yaw, Math.sin(t * 1.1) * .06, s); D('f_handlamp', m, one, .75); return null; }
   if (o.hold === 'ladle' && work) { const g = aPt(hold.R, 0, -.085, .028); D('ladle', aTRS(g[0], g[1], g[2], .9, o.yaw, .3, .62)); }
   if (o.hold === 'rod') { const g = aPt(hold.R, 0, -.085, .028), tip = aPt(aTRS(g[0], g[1], g[2], .95 + Math.sin(t * .8) * .015, o.yaw, 0, 1), 0, 2.4, 0); D('rod', aTRS(g[0], g[1], g[2], .95 + Math.sin(t * .8) * .015, o.yaw, 0, 1)); draw('lampline', aTRS(tip[0], tip[1], tip[2], PI / 2, 0, 0, .35, .35, tip[1] + .3), 1, 1, 1, 0); }
   if (!pole) return null;

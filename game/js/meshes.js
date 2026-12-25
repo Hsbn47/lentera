@@ -1,35 +1,37 @@
 'use strict';
 /* LENTERA: every model in the game is generated here from code. */
 const STRIDE = 14; // position 3, normal 3, colour 3, glow, sway, cloth u v and motif
+// Some colours always mean the same matter. Painting with one of them brings its surface along.
+const STUFF = new Map(), stuff = (motif, su, sv, ...cols) => cols.forEach(c => STUFF.set(c, [motif, su, sv]));
 class MB {
   constructor() { this.v = []; this.i = []; this.m = aI(); this.st = []; this.c = [1, 1, 1]; this.e = 0; this.s = 0; this.cloth = [0, 1, 1]; this.U = this.V = 0; this.R = RNG(99); }
   get n() { return this.v.length / STRIDE; }
   push(...ms) { this.st.push(this.m); for (const m of ms) this.m = aMul(this.m, m); return this; }
   pop() { this.m = this.st.pop(); return this; }
-  col(h, e = 0) { this.c = typeof h === 'number' ? hexLin(h) : h; this.e = e; return this; }
+  col(h, e = 0) { this.c = typeof h === 'number' ? hexLin(h) : h; this.e = e; if (!this.held) { const q = STUFF.get(h); this.auto = !!q; this.cloth = q || [0, 1, 1]; } return this; }
   vert(x, y, z, nx, ny, nz, c = this.c, s = this.s) {
     const m = this.m, p = aPt(m, x, y, z); let a = m[0] * nx + m[1] * ny + m[2] * nz, b = m[4] * nx + m[5] * ny + m[6] * nz, d = m[8] * nx + m[9] * ny + m[10] * nz; const l = Math.hypot(a, b, d) || 1;
     this.v.push(p[0], p[1], p[2], a / l, b / l, d / l, c[0], c[1], c[2], this.e, s, this.U * this.cloth[1], this.V * this.cloth[2], this.cloth[0]); return this.n - 1;
   }
-  weave(motif = 0, su = 1, sv = su) { this.cloth = [motif, su, sv]; return this; } // cloth motif for what follows
+  weave(motif = 0, su = 1, sv = su) { this.cloth = [motif, su, sv]; this.held = motif > 0; this.auto = false; return this; } // cloth motif for what follows
   tri(a, b, c) { this.i.push(a, b, c); }
   quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
   face(ps, c = this.c, two = 0) { // flat polygon, CCW
     const [a, b, d] = ps, n = vnorm(vcross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]));
-    const id = ps.map(p => { if (this.cloth[0]) { this.U = Math.abs(n[0]) > .7 ? p[2] : p[0]; this.V = Math.abs(n[1]) > .7 ? p[2] : p[1]; } return this.vert(p[0], p[1], p[2], n[0], n[1], n[2], c); }); for (let k = 1; k < id.length - 1; k++) this.tri(id[0], id[k], id[k + 1]);
+    const grain = this.auto && this.cloth[0] === 8, L = this.long || 0, A = [0, 1, 2].filter(k => k !== L).sort((i, j) => Math.abs(n[i]) - Math.abs(n[j]))[0], off = grain ? (this.n * .37) % 7 : 0; const id = ps.map(p => { if (grain) { this.U = p[L] + off; this.V = p[A] + off; } else if (this.cloth[0]) { this.U = Math.abs(n[0]) > .7 ? p[2] : p[0]; this.V = Math.abs(n[1]) > .7 ? p[2] : p[1]; } return this.vert(p[0], p[1], p[2], n[0], n[1], n[2], c); }); for (let k = 1; k < id.length - 1; k++) this.tri(id[0], id[k], id[k + 1]);
     if (two) this.face(ps.slice().reverse(), c); return this;
   }
   box(w, h, d, x = 0, y = 0, z = 0, tx = 1, tz = tx) { // centred on x,z; base at y; tx/tz taper top
     const a = w / 2, b = d / 2, A = a * tx, B = b * tz, y1 = y + h;
-    const p = [[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b], [x - A, y1, z - B], [x + A, y1, z - B], [x + A, y1, z + B], [x - A, y1, z + B]];
-    for (const f of [[3, 2, 6, 7], [1, 0, 4, 5], [2, 1, 5, 6], [0, 3, 7, 4], [7, 6, 5, 4], [0, 1, 2, 3]]) this.face(f.map(i => p[i])); return this;
+    this.long = h >= w && h >= d ? 1 : w >= d ? 0 : 2; const p = [[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b], [x - A, y1, z - B], [x + A, y1, z - B], [x + A, y1, z + B], [x - A, y1, z + B]];
+    for (const f of [[3, 2, 6, 7], [1, 0, 4, 5], [2, 1, 5, 6], [0, 3, 7, 4], [7, 6, 5, 4], [0, 1, 2, 3]]) this.face(f.map(i => p[i])); this.long = 0; return this;
   }
   lathe(pr, seg = 12, o = {}) { // profile [[r,y,col?],...] bottom to top
     const n = pr.length;
     for (let k = 0; k < n - 1; k++) {
       const [r0, y0, c0] = pr[k], [r1, y1, c1] = pr[k + 1], dl = Math.hypot(r1 - r0, y1 - y0) || 1; let N0 = [(y1 - y0) / dl, (r0 - r1) / dl], N1 = N0;
       if (!o.hard) { if (k > 0) { const [a, b] = pr[k - 1], q = Math.hypot(r0 - a, y0 - b) || 1; const m = [(y0 - b) / q, (a - r0) / q]; if (m[0] * N0[0] + m[1] * N0[1] > .2) N0 = [N0[0] + m[0], N0[1] + m[1]]; } if (k < n - 2) { const [a, b] = pr[k + 2], q = Math.hypot(a - r1, b - y1) || 1, m = [(b - y1) / q, (r1 - a) / q]; if (m[0] * N1[0] + m[1] * N1[1] > .2) N1 = [N1[0] + m[0], N1[1] + m[1]]; } }
-      const ring = (r, y, N, c) => { const id = []; for (let j = 0; j <= seg; j++) { const a = j / seg * TAU + (o.rot || 0), s = Math.sin(a), q = Math.cos(a); this.U = j / seg; this.V = y; id.push(this.vert(s * r, y, q * r, s * N[0], N[1], q * N[0], c || this.c)); } return id; };
+      const ring = (r, y, N, c) => { const id = []; for (let j = 0; j <= seg; j++) { const a = j / seg * TAU + (o.rot || 0), s = Math.sin(a), q = Math.cos(a); if (this.auto && this.cloth[0] === 8) { this.U = y; this.V = a * .16; } else { this.U = j / seg; this.V = y; } id.push(this.vert(s * r, y, q * r, s * N[0], N[1], q * N[0], c || this.c)); } return id; };
       if (o.flat) for (let j = 0; j < seg; j++) { const a = j / seg * TAU + (o.rot || 0), b = (j + 1) / seg * TAU + (o.rot || 0), P = (r, y, t) => [Math.sin(t) * r, y, Math.cos(t) * r]; const f = r0 < .001 ? [P(r0, y0, a), P(r1, y1, b), P(r1, y1, a)] : r1 < .001 ? [P(r0, y0, a), P(r0, y0, b), P(r1, y1, a)] : [P(r0, y0, a), P(r0, y0, b), P(r1, y1, b), P(r1, y1, a)]; this.face(f, c0 || this.c); }
       else { const A = ring(r0, y0, N0, c0), B = ring(r1, y1, N1, c1); for (let j = 0; j < seg; j++) this.quad(A[j], A[j + 1], B[j + 1], B[j]); }
     }
@@ -42,10 +44,10 @@ class MB {
     this.lathe([[0, -len - r1], [r1 * .75, -len - r1 * .7], [r1, -len], [r0, 0], [r0 * .75, r0 * .7], [0, r0]], seg); return this;
   }
   tube(pts, rs, seg = 6, cf) {
-    let prev = null; const n = pts.length;
+    let prev = null, run = this.n * .37 % 5; const n = pts.length;
     for (let k = 0; k < n; k++) {
-      const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], d = vnorm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), u = vnorm(vcross(Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0], d)), w = vcross(d, u), r = typeof rs === 'number' ? rs : rs[k], id = [];
-      for (let j = 0; j <= seg; j++) { const t = j / seg * TAU, c = Math.cos(t), s = Math.sin(t), N = [u[0] * c + w[0] * s, u[1] * c + w[1] * s, u[2] * c + w[2] * s]; id.push(this.vert(pts[k][0] + N[0] * r, pts[k][1] + N[1] * r, pts[k][2] + N[2] * r, ...N, cf ? cf(k / (n - 1)) : this.c)); }
+      const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], d = vnorm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), u = vnorm(vcross(Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0], d)), w = vcross(d, u), r = typeof rs === 'number' ? rs : rs[k], id = []; if (k) run += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1], pts[k][2] - pts[k - 1][2]);
+      for (let j = 0; j <= seg; j++) { if (this.auto) { const wood = this.cloth[0] === 8; this.U = wood ? run : j / seg; this.V = wood ? j / seg * .5 : run; } const t = j / seg * TAU, c = Math.cos(t), s = Math.sin(t), N = [u[0] * c + w[0] * s, u[1] * c + w[1] * s, u[2] * c + w[2] * s]; id.push(this.vert(pts[k][0] + N[0] * r, pts[k][1] + N[1] * r, pts[k][2] + N[2] * r, ...N, cf ? cf(k / (n - 1)) : this.c)); }
       if (prev) for (let j = 0; j < seg; j++) this.quad(prev[j], prev[j + 1], id[j + 1], id[j]); prev = id;
     } return this;
   }
@@ -81,7 +83,7 @@ class MB {
 const MESH = {};
 function buildMeshes() {
   const C = hexLin, mk = (n, f) => { const b = new MB(); b.R = RNG(n.length * 977 + n.charCodeAt(0) * 31 + n.charCodeAt(n.length - 1)); f(b, b.R); MESH[n] = b; };
-  const BARK = C(0x7a5a3c), WOOD = C(0x8a5a34), DWOOD = C(0x5a3822), STONE = C(0xa39c8e), DST = C(0x77706a), BRICK = C(0xc2643c), GOLD = C(0xf0b840), THATCH = C(0xc79a55), LEAF = C(0x4c9a2a), PAPER = [1, 1, 1];
+  const BARK = C(0x6b5743), WOOD = C(0x86694c), DWOOD = C(0x5c4635), STONE = C(0x8c867a), DST = C(0x6d675e), BRICK = C(0x84503a), GOLD = C(0x9a7440), THATCH = C(0xc79a55), LEAF = C(0x4c9a2a), PAPER = [1, 1, 1];
   /* ---------- plants ---------- */
   const banyan = (b, R, lod) => {
     const dk = C(0x0c301c), lt = C(0x497f2a); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, c = Math.cos(a), s = Math.sin(a); b.tube([[c * 2.1, -.3, s * 2.1], [c * 1.1, .7, s * 1.1], [c * .6, 3, s * .6], [c * 1.6, 6, s * 1.6], [c * 3.6, 7.6, s * 3.6]], [.35, .45, .55, .35, .16], lod ? 4 : 7, t => mixc(C(0x66503a), C(0x93785a), t)); }
@@ -100,16 +102,17 @@ function buildMeshes() {
   buildArchitecture(mk); buildWayang(mk); buildFigures((name, f) => { mk(name, f); mk(name + '_l', (b, R) => { b.lod = .40; f(b, R); }); }); buildPierModels(mk); buildFlora(mk);
   const lanternP = (b, r, h, n) => { const p = []; for (let k = 0; k <= n; k++) { const t = k / n, q = Math.pow(Math.sin(PI * (t * .8 + .1)), .7) * r; p.push([q, t * h]); if (k < n) p.push([q * 1.035, (t + .5 / n) * h]); } return p; };
   mk('biglantern', b => { b.col([1, .62, .28], 1); b.lathe(lanternP(b, 2.5, 5, 10), 16); b.col(GOLD); b.push(aT(0, -.15, 0)).cyl(1.3, 1.4, .3, 12).pop(); b.push(aT(0, 4.85, 0)).cyl(1.4, 1.2, .4, 12).pop(); });
-  mk('lantern', b => { b.col(PAPER, 1); b.lathe(lanternP(b, .24, .4, 4), 10); b.col(0x3a2418).cyl(.12, .12, .05, 8, -.03).cyl(.12, .1, .06, 8, .39); b.col(0xe03a24); b.s = .1; b.box(.05, .2, .05, 0, -.24, 0); b.s = 0; });
+  mk('lantern', b => { b.push(aT(0, .62, 0)); paperLamp(b, .21, .42, .8); b.pop(); });
   mk('skylantern', b => { b.col([1, .55, .2], 1); b.lathe([[.3, 0], [.42, .35], [.45, .7], [.3, .95], [0, 1.02]], 10); b.col([1, .8, .4], 3).cyl(.08, .05, .12, 6, .02); });
   mk('rope', b => { b.col(0x4a3424); b.push(aRX(PI / 2)); b.cyl(.022, .022, 1, 4); b.pop(); });
-  mk('penjor', b => { const P = [], n = 14, at = t => [0, 7.2 * Math.sin(Math.min(1, t * 1.05) * 1.75) / Math.sin(1.571) * (t < .9 ? 1 : 1), 3.2 * t * t]; for (let k = 0; k <= n; k++) P.push(at(k / n)); b.s = .03; b.tube(P, P.map((_, k) => lerp(.085, .02, k / n)), 6, t => mixc(C(0xb8a04c), C(0xf0d878), (t * 14 | 0) % 2)); for (let k = 3; k < n; k++) { const p = P[k], c = [C(0xffd84a), C(0xf6f0c8), C(0xff8a3a)][k % 3]; b.surf((u, v) => [(v - .5) * .34 * (1 - u * .8), p[1] - u * (.6 + (k % 2) * .25), p[2], .05 + u * .12], 3, 1, u => mixc(c, C(0xe8a830), u)); } const e = P[n]; b.col(GOLD); b.push(aT(e[0], e[1] - .9, e[2])); b.s = .12; b.lathe([[0, -.35], [.22, 0], [.1, .3], [.02, .9]], 7); b.pop(); b.col([1, .5, .15], 1); b.push(aT(e[0], e[1] - 1.5, e[2])).ball(.18, 8, 1, 1.2, 1).pop(); b.s = 0; });
+  stuff(CLOTH.wood, 5, 5, TIMBER, REDWOOD, GILT, BARK, WOOD, DWOOD, GOLD, 0x9a5a2c, 0xa8743f, 0x9a6636, 0xb8854e, 0x9a6a3c, 0xb06a34, 0x5a4030); stuff(CLOTH.stone, 1.3, 1.3, ANDESITE, STONE, DST); stuff(CLOTH.brick, 1.6, 3.4, BRICKRED, BRICK); stuff(CLOTH.culm, 1, 1.5, CANE); stuff(CLOTH.linen, 3, 3, 0x8e5a40, 0x5e4a3c, 0xa07a50);
+  mk('penjor', b => { const P = [], n = 14, at = t => [0, 7.2 * Math.sin(Math.min(1, t * 1.05) * 1.75) / Math.sin(1.571) * (t < .9 ? 1 : 1), 3.2 * t * t]; for (let k = 0; k <= n; k++) P.push(at(k / n)); b.s = .03; b.tube(P, P.map((_, k) => lerp(.085, .02, k / n)), 6, t => mixc(C(0x8f8550), C(0xa99a62), (t * 14 | 0) % 2)); for (let k = 3; k < n; k++) { const p = P[k], c = [C(0xb9a55c), C(0xc9bd8c), C(0x8f8a4e)][k % 3]; b.surf((u, v) => [(v - .5) * .34 * (1 - u * .8), p[1] - u * (.6 + (k % 2) * .25), p[2], .05 + u * .12], 3, 1, u => mixc(c, C(0x9c8444), u)); } const e = P[n]; b.col(C(0xb7a465)); b.push(aT(e[0], e[1] - .9, e[2])); b.s = .12; b.lathe([[0, -.35], [.22, 0], [.1, .3], [.02, .9]], 7); b.pop(); b.s = 0; });
   mk('dock', (b, R) => { for (let i = 0; i < 9; i++) b.col(mixc(C(0x8d6a45), C(0xb8936a), R())).box(3.3 + R() * .2, .13, .4, R() * .1 - .05, -.13, -1.78 + i * .445); b.col(DWOOD).box(.16, .2, 4, -1.2, -.33, 0).box(.16, .2, 4, 1.2, -.33, 0); for (const x of [-1.45, 1.45]) b.push(aT(x, -4, -1.2)).cyl(.15, .15, 4.1, 7).pop(); });
   mk('dockpost', b => { b.col(DWOOD).cyl(.14, .12, 2.1, 7, -.6); b.col(GOLD).cyl(.17, .17, .08, 7, 1.4); b.col([1, .55, .2], 1); b.push(aT(0, 1.52, 0)); b.lathe(lanternP(b, .2, .42, 4), 9); b.pop(); b.col(0x3a2418).cyl(.2, .05, .16, 7, 1.94); });
-  mk('lamppost', b => { b.col(STONE).box(.5, .4, .5, 0, -.1, 0, .8); b.col(DWOOD).cyl(.09, .07, 2.8, 7, .2); b.box(.08, .08, .85, 0, 2.8, .32); b.col([1, .55, .2], 1); b.push(aT(0, 2.15, .62)); b.lathe(lanternP(b, .23, .5, 4), 9); b.pop(); b.col(0x3a2418); b.push(aT(0, 2.64, .62)); b.cyl(.26, .06, .16, 7); b.pop(); });
+  mk('lamppost', b => { b.col(STONE); b.box(.42, .34, .42, 0, -.12, 0, .8); b.col(CANE); b.tube([[0, .1, 0], [.03, 1.2, .01], [-.02, 2.2, 0], [0, 2.75, .10], [0, 2.92, .36], [0, 2.82, .62]], [.060, .055, .050, .044, .036, .024], 8); b.push(aT(0, 2.84, .62)); paperLamp(b, .19, .42, .85); b.pop(); });
   mk('barrel', b => { b.col(WOOD); b.lathe([[0, 0], [.36, 0], [.46, .45], [.36, .9], [0, .9]], 10, { hard: 1 }); b.col(0x4a4a50); b.lathe([[.41, .18], [.44, .22], [.44, .3], [.42, .3]], 10); b.lathe([[.44, .62], [.45, .68], [.42, .74]], 10); });
   mk('crates', b => { b.col(0xa8743f).box(.9, .8, .9); b.col(DWOOD).box(.96, .1, .96, 0, 0, 0).box(.96, .1, .96, 0, .72, 0); b.push(aT(.95, 0, .2), aRY(.4)); b.col(0x9a6636).box(.7, .65, .7); b.col(DWOOD).box(.75, .08, .75, 0, .58, 0); b.pop(); b.push(aT(.1, .82, 0), aRY(.3)); b.col(0xb8854e).box(.6, .55, .6); b.pop(); });
-  mk('pots', b => { for (const [x, z, s, c] of [[0, 0, 1, 0xb8603a], [.7, .3, .7, 0x3a8a8a], [-.2, .75, .55, 0xd89a4a]]) { b.push(aT(x, 0, z), aS(s)); b.col(c).lathe([[.22, 0], [.46, .35], [.42, .65], [.22, .85], [.3, 1], [.24, 1], [0, .8]], 10); b.pop(); } });
+  mk('pots', b => { for (const [x, z, s, c] of [[0, 0, 1, 0x8e5a40], [.7, .3, .7, 0x5e4a3c], [-.2, .75, .55, 0xa07a50]]) { b.push(aT(x, 0, z), aS(s)); b.col(c).lathe([[.22, 0], [.46, .35], [.42, .65], [.22, .85], [.3, 1], [.24, 1], [0, .8]], 18); b.pop(); } });
   mk('flowerbed', (b, R) => { b.col(DST).box(1.7, .3, .8, 0, -.05, 0); for (let i = 0; i < 14; i++) { const x = R.r(-.7, .7), z = R.r(-.3, .3), h = R.r(.45, .85); b.s = .05; b.col(0x4a9a36).box(.04, h - .2, .04, x, .2, z); b.col(R.pick([0xff5a4a, 0xffc93a, 0xff8ad0, 0xffffff])); b.push(aT(x, h + .05, z)).ball(.12, 6, 1, .7, 1).pop(); b.col(0x3d8a34); b.push(aT(x, .32, z)).ball(.17, 6).pop(); } b.s = 0; });
   mk('umbrella', b => { b.weave(CLOTH.tumpal, 3, 1.2); b.col(WOOD).cyl(.05, .04, 2.7, 6); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, c = (k + 1) / 12 * TAU, P = (r, y, t) => [Math.sin(t) * r, y, Math.cos(t) * r], cc = k % 2 ? [1, 1, 1] : [.72, .72, .72]; b.face([P(1.6, 2.15, a), P(1.6, 2.15, c), P(0, 2.85, a)], cc, 1); b.face([P(1.6, 1.95, a), P(1.6, 1.95, c), P(1.6, 2.15, c), P(1.6, 2.15, a)], [1, .85, .4], 1); } b.col(GOLD).push(aT(0, 2.85, 0)).ball(.1, 6).pop(); });
   mk('nets', b => { b.col(WOOD); for (const x of [-1.5, 1.5]) b.push(aT(x, 0, 0)).cyl(.07, .06, 2.1, 6).pop(); b.box(3.2, .08, .08, 0, 2, 0); for (let i = 0; i < 9; i++) b.col(0xd8cfb0).box(.03, 1.5 + Math.sin(i) * .2, .03, -1.3 + i * .32, .45, 0); for (let i = 0; i < 5; i++) b.box(2.7, .03, .03, 0, .6 + i * .3, 0); b.col(0xe85a3a); for (let i = 0; i < 4; i++) b.push(aT(-1 + i * .7, .5, 0)).ball(.1, 6).pop(); });
@@ -140,27 +143,11 @@ function buildMeshes() {
   mk('i_bamboo', b => { b.push(aT(0, .15, 0), aRZ(1.2)); for (const z of [-.12, .0, .12]) b.push(aT(0, -.5, z)).col(z ? 0x8fbe42 : 0xb4d85a).cyl(.055, .055, 1.05, 7).pop(); b.col(0xe84a2a).cyl(.2, .2, .1, 8, -.05); b.pop(); });
   mk('i_pearl', b => { b.col([1, .85, .95], .7); b.ball(.17, 12); b.col(0xf0a8b8); b.surf((u, v) => { const a = (u - .5) * 2.4, r = .1 + v * .32; return [Math.sin(a) * r, -.14 + v * v * .12, Math.cos(a) * r - .15]; }, 8, 3, (u) => (u * 8 | 0) % 2 ? C(0xf0a8b8) : C(0xffe0d8)); });
   mk('i_shard', b => { b.col([1, .8, .35], 2); b.lathe([[0, -.32], [.16, 0], [0, .42]], 5, { flat: 1 }); });
-  mk('i_coin', b => { b.push(aRX(PI / 2)).col(0xffc93a).cyl(.18, .18, .06, 12, -.03); b.col(0xc88a1a).box(.09, .08, .09, 0, -.04, 0); b.pop(); });
+  mk('i_coin', b => { b.push(aRX(PI / 2)).col(0xc09238).cyl(.18, .18, .06, 18, -.03); b.col(0x8a5f22).box(.09, .08, .09, 0, -.04, 0); b.pop(); });
   mk('i_meal', b => { b.col(0x3d8a34).cyl(.3, .34, .05, 9); b.col(0xfff6dc).push(aT(0, .05, 0)).ball(.2, 9, 1, .8, 1).pop(); b.col(0xe8503a).push(aT(.15, .1, .1)).ball(.08, 6).pop(); });
   mk('arrow', b => { b.col([1, .7, .2], 2); b.lathe([[0, 0], [.3, .5], [0, .62]], 4, { flat: 1 }); });
   /* ---------- people (white = tinted per character) ---------- */
   const Wh = [1, 1, 1];
-  mk('h_torso', b => { b.col(Wh).lathe([[.0, -.06], [.2, -.05], [.215, .1], [.19, .3], [.215, .44], [.13, .55], [.07, .6], [0, .6]], 12); }); mk('h_belt', b => { b.col(Wh).lathe([[.2, -.02], [.235, .02], [.235, .1], [.2, .13]], 12); b.box(.12, .3, .05, .1, -.22, .2); });
-  mk('h_skirt', b => { b.weave(CLOTH.kawung, 11, 3.6); b.surf((u, v) => { const a = u * TAU, r = .21 + v * .1; return [Math.sin(a) * r, -v * .5, Math.cos(a) * r, v * .03]; }, 14, 5, (u, v) => (v * 5 | 0) === 4 ? [1.6, 1.4, .8] : [1, 1, 1]); });
-  mk('h_head', b => { b.col(Wh); b.ball(.255, 16, 1, 1.02, .96); b.push(aT(0, -.05, .245)).ball(.035, 6).pop(); for (const s of [-1, 1]) b.push(aT(s * .25, -.02, 0)).ball(.05, 6).pop(); });
-  mk('h_eyes', b => { for (const s of [-1, 1]) { b.push(aT(s * .1, .02, .222)); b.col(0x231812); b.ball(.045, 8, .8, 1.25, .45); b.col([1, 1, 1], .5); b.push(aT(.012, .022, .018)).ball(.013, 5).pop(); b.pop(); } });
-  mk('h_face', b => { for (const s of [-1, 1]) { b.push(aT(s * .1, .105, .222), aRZ(-s * .12)); b.col(0x3a241a).box(.085, .02, .02); b.pop(); b.push(aT(s * .155, -.07, .19)); b.col(0xf08a70).ball(.036, 6, 1, .6, .4); b.pop(); } b.push(aT(0, -.115, .225)); b.col(0x9a3a2c).box(.07, .018, .012); b.pop(); });
-  mk('h_mouth', b => { b.push(aT(0, -.12, .222)); b.col(0x8a2a24).ball(.035, 7, 1.1, 1, .4); b.pop(); });
-  mk('h_hairS', b => { b.col(Wh); b.push(aT(0, .035, -.035)); b.lathe([[.262, -.06], [.285, .04], [.25, .16], [.15, .25], [0, .275]], 14); b.pop(); b.push(aT(0, -.03, -.09)).ball(.225, 10, 1.05, 1, .85).pop(); for (let k = -2; k <= 2; k++) b.push(aT(k * .085, .15 - Math.abs(k) * .01, .2 - Math.abs(k) * .02)).ball(.065, 6, 1, .8, .8).pop(); });
-  mk('h_hairBun', b => { b.col(Wh); b.push(aT(0, .035, -.035)); b.lathe([[.262, -.06], [.285, .04], [.25, .16], [.15, .25], [0, .275]], 14); b.pop(); b.push(aT(0, -.03, -.09)).ball(.225, 10, 1.05, 1, .85).pop(); b.push(aT(0, .2, -.2)).ball(.12, 9).pop(); b.col(GOLD); b.push(aT(0, .2, -.2), aRZ(.9)).cyl(.014, .014, .42, 5, -.21).pop(); });
-  mk('h_hairLong', b => { b.col(Wh); b.push(aT(0, .035, -.035)); b.lathe([[.262, -.06], [.285, .04], [.25, .16], [.15, .25], [0, .275]], 14); b.pop(); b.push(aT(0, -.16, -.13)).ball(.23, 10, 1, 1.5, .62).pop(); });
-  mk('h_caping', b => { b.lathe([[.0, .02, C(0x8a6430)], [.5, -.05, C(0x8a6430)], [.52, -.04, C(0xd8a850)], [.34, .09, C(0xeec878)], [.18, .22, C(0xd8a850)], [.06, .33, C(0xeec878)], [0, .37, C(0xb8452c)]], 18); b.col(0xd84a2a); b.lathe([[.29, .125], [.31, .125], [.24, .19], [.22, .185]], 18); });
-  mk('h_udeng', b => { b.weave(CLOTH.parang, 7, 9).col(Wh); b.lathe([[.27, .02], [.29, .05], [.28, .16], [.2, .24], [0, .26]], 12); b.push(aT(0, .2, .2), aRX(.5)); b.box(.12, .2, .05, 0, 0, 0, .3); b.pop(); });
-  mk('h_beard', b => { b.col(0xf2f0ea); b.push(aT(0, -.2, .15)).ball(.11, 8, .9, 1.3, .7).pop(); });
-  mk('h_armU', b => { b.col(Wh).capsule(.075, .06, .22, 8); }); mk('h_armL', b => { b.col(Wh).capsule(.055, .045, .2, 8); b.push(aT(0, -.25, 0)).ball(.062, 7).pop(); });
-  mk('h_legU', b => { b.col(Wh).capsule(.095, .075, .34, 8); }); mk('h_legL', b => { b.col(Wh).capsule(.07, .055, .32, 8); }); mk('h_foot', b => { b.col(Wh); b.push(aT(0, -.37, .045)).ball(.085, 8, .85, .6, 1.5).pop(); });
-  mk('h_scarf', b => { b.col(Wh).lathe([[.12, .5], [.19, .52], [.2, .58], [.14, .64], [.1, .62]], 12); }); mk('h_tail', b => { b.weave(CLOTH.parang, 1.6, 2.2); b.surf((u, v) => [(v - .5) * .2, -u * .28, -u * .06 - .02], 2, 1, () => [1, 1, 1]); });
-  mk('h_pack', b => { b.push(aT(0, .28, -.24), aRZ(.6)); b.col(0xe8d8b0).cyl(.09, .09, .72, 8, -.36); b.col(0xe8502c).cyl(.1, .1, .1, 8, -.2).cyl(.1, .1, .1, 8, .12); b.pop(); b.col(DWOOD).push(aT(0, .3, -.2)).box(.3, .06, .06).pop(); });
   mk('staff', b => { b.col(DWOOD).cyl(.028, .024, 1.75, 6, -.65); b.col(GOLD).cyl(.036, .036, .07, 6, .4); b.col(DWOOD); b.tube([[0, 1.05, 0], [0, 1.22, .06], [0, 1.24, .2], [0, 1.14, .28]], .022, 5); });
   mk('stafflamp', b => { b.push(aT(0, .74, .28)); b.col([1, .6, .22], 1); b.lathe([[.08, 0], [.13, .1], [.13, .22], [.08, .32]], 6, { flat: 1 }); b.col(0x3a2418).cyl(.14, .14, .03, 6, -.02).cyl(.15, .03, .1, 6, .31); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.push(aT(Math.sin(a) * .135, 0, Math.cos(a) * .135)).box(.016, .33, .016).pop(); } b.pop(); });
   mk('ladle', b => { b.col(WOOD).cyl(.02, .02, .6, 5, -.1); b.push(aT(0, .52, 0)).ball(.07, 7).pop(); }); mk('cane', b => { b.col(DWOOD).cyl(.025, .02, 1.2, 6, -.75); b.push(aT(0, .46, 0)).ball(.05, 7).pop(); }); mk('rod', b => { b.col(0xb8a04c).cyl(.025, .008, 2.6, 5, -.2); });

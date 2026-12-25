@@ -9,10 +9,10 @@ function paperLamp(b, r, h, lit) { // hangs from the origin: cord, wooden caps, 
   b.weave().col(WOODS.dark).tube([[0, 0, 0], [0, -.16, 0]], .008, 4); b.push(aT(0, -.16 - h, 0)); b.weave(CLOTH.paper, 1, 9 / h).col(WOODS.paper, lit); b.lathe(lampRibs(r, h), 20); b.weave(CLOTH.wood, 5, 5).col(WOODS.dark); b.cyl(r * .50, r * .44, .035, 12, h - .012).cyl(r * .46, r * .52, .035, 12, -.024); b.weave().col(hexLin(0x8a2f22)); b.s = .05; b.tube([[0, -.02, 0], [0, -.12, 0], [0, -h * .42, 0]], [.010, .017, .026], 6); b.s = 0; b.pop();
 }
 function thatchRoof(b, o) { // thick palm-fibre thatch on a sagging ridge, ragged along the eaves
-  const { half, over, depth, ridge, rise, drop = 1.9, thick = .34, nu = 44, nv = 9 } = o, ry = k => ridge + rise * Math.pow(Math.abs(k), 2.35) + (k > 0 ? .10 : -.06) * k * k;
+  const { half, over, depth, ridge, rise, drop = 1.9, thick = .34, nu = 44, nv = 9, dark = 0x33291f, lite = 0x5a4836 } = o, ry = k => ridge + rise * Math.pow(Math.abs(k), 2.35) + (k > 0 ? .10 : -.06) * k * k;
   const at = (u, v, inset = 0) => { const k = u * 2 - 1, a = Math.abs(k), q = 1 - .46 * Math.pow(a, 3.2), rag = (vnoise(u * 38, v * 3 + inset * 7) - .5) * .20 * v; return [k * (half + over * Math.pow(1 - v, 1.1)), lerp(ry(k), ry(k) * .20 + ridge * .80 - drop + .60 * a * a * a, Math.pow(v, .80)) + rag - inset, v * depth * q + rag * .4]; };
   for (const side of [0, PI]) {
-    b.push(aRY(side)); b.col(hexLin(0x4a3b2e)).weave(CLOTH.fibre, 21, 5); b.surf((u, v) => at(u, v), nu, nv, (u, v) => mixc(hexLin(0x33291f), hexLin(0x5a4836), .35 + .5 * vnoise(u * 9, v * 4)), 0);
+    b.push(aRY(side)); b.col(hexLin(0x4a3b2e)).weave(CLOTH.fibre, 21, 5); b.surf((u, v) => at(u, v), nu, nv, (u, v) => mixc(hexLin(dark), hexLin(lite), .35 + .5 * vnoise(u * 9, v * 4)), 0);
     b.weave(CLOTH.fibre, 21, 1.4); b.surf((u, v) => { const p = at(u, 1), q = at(u, .93, thick + (vnoise(u * 60, 3) - .5) * .16); return mix3(p, q, v); }, nu * 2, 2, () => hexLin(0x2c231b), 0);
     b.weave(CLOTH.wood, 6, 6); b.surf((u, v) => { const p = at(u, .94 * (1 - v), thick); return p; }, 20, 4, () => hexLin(0x2a1d15), 0); b.weave().pop();
   }
