@@ -2,7 +2,8 @@
 /* LENTERA: main loop, adaptive quality and boot */
 let last = 0, slow = 0, fast = 0, svT = 0, fN = 0;
 function frame(now) {
-  requestAnimationFrame(frame); let dt = Math.min(.12, (now - last) / 1000 || .016); last = now; if (dt <= 0) return; fN++; const raw = dt;
+  requestAnimationFrame(frame); if (gpuLost) { last = now; return; }
+  let dt = Math.min(.12, (now - last) / 1000 || .016); last = now; if (dt <= 0) return; fN++; const raw = dt;
   const pause = UI.open && !E.title; stepEnv(dt, E.title || pause || !!UI.dl);
   if (!E.title) {
     P.noE = Math.max(0, (P.noE || 0) - dt); jumpQ = Math.max(0, jumpQ - dt); rollQ = Math.max(0, rollQ - dt); const b = UI.busy(); if (!b) S.time += dt;
