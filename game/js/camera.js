@@ -1,12 +1,22 @@
 'use strict';
 /* LENTERA: follow, dialog and flight camera */
+// Where to stand for a conversation: over the player's shoulder, on the side with nothing in the way.
+function talkView(T) {
+  const facing = Math.atan2(T.x - P.x, T.z - P.z), look = [lerp(P.x, T.x, .74), lerp(P.z, T.z, .74)]; let best = null;
+  for (const off of [.62, -.62, .82, -.82, 1.05, -1.05]) {
+    const yaw = facing + off, d = T.big ? 9.5 : 3.3, cx = look[0] - Math.sin(yaw) * d, cz = look[1] - Math.cos(yaw) * d; let cost = Math.abs(off) * .5 + Math.abs(angDiff(yaw, Cam.yaw)) * .25 + (groundH(cx, cz) > P.y + 1.2 ? 6 : 0);
+    for (const o of W.props) { if (Math.abs(o.x - P.x) > 6 || Math.abs(o.z - P.z) > 6 || /^(deck|lampline)/.test(o.m)) continue; const vx = T.x - cx, vz = T.z - cz, L2 = vx * vx + vz * vz, t = clamp(((o.x - cx) * vx + (o.z - cz) * vz) / L2, -.05, .92), gap = hyp(cx + vx * t - o.x, cz + vz * t - o.z), wide = /^(lamp|moor)/.test(o.m) ? .34 : .7; if (gap < wide) cost += (wide - gap) * 7 * (t < .5 ? 1.6 : 1); }
+    if (!best || cost < best.cost) best = { cost, yaw, d };
+  }
+  return best;
+}
 function camera(dt) {
   Cam.shake = Math.max(0, Cam.shake - dt * 1.6);
   if (E.title) { const t = E.time * .035, bx = SPOT.village.x + 1.5 + Math.sin(t) * 2.2, bz = W.dock.z0 + 23.5 + Math.cos(t * .7) * 2; Cam.eye = [bx, 4.1 + Math.sin(t * 1.3) * .5, bz]; Cam.at = [SPOT.village.x + 22, 13.5, SPOT.village.z - 62]; Cam.fov = .86; Cam.yaw = PI; return; }
   if (E.cine > 0) { E.cine -= dt; const g = W.great, a = .55 - E.cine * .11; Cam.eye = [g.x + Math.sin(a) * 31, g.y + 1.5 - E.cine * .3, g.z + Math.cos(a) * 31]; Cam.at = [g.x, g.y + 4.5, g.z]; Cam.fov = 1.02; mouseDX = mouseDY = 0; return; }
   if (!UI.busy()) { Cam.yaw -= mouseDX * .0026; Cam.pitch = clamp(Cam.pitch + mouseDY * .0021, -.55, 1.25); const r = (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), u = (K.ArrowDown ? 1 : 0) - (K.ArrowUp ? 1 : 0); Cam.yaw -= r * dt * 2.1; Cam.pitch = clamp(Cam.pitch + u * dt * 1.2, -.55, 1.25); if (r || u) lastMouse = performance.now(); } mouseDX = mouseDY = 0;
   const T = UI.dl && UI.dl.n, md = P.mode, want = (md === 'boat' ? 1.75 : md === 'glide' ? 1.5 : Boss ? 1.45 : 1) * Cam.dist; Cam.d = damp(Cam.d || want, want, 3, dt); let fx = P.x, fy = P.y + (md === 'swim' ? 1.3 : 1.72), fz = P.z; if (!T) { fx += P.vx * .10; fz += P.vz * .10; } let yaw = Cam.yaw, pit = Cam.pitch, d = Cam.d;
-  if (T) { const dy = T.y + (T.big ? 1.6 : 1.2) * (T.s || 1); fx = (P.x + T.x) / 2; fz = (P.z + T.z) / 2; fy = Math.max(P.y + 1.1, dy) - .15; const a = Math.atan2(T.x - P.x, T.z - P.z); yaw = a + 1.02; if (Math.abs(angDiff(a - 1.02, Cam.yaw)) < Math.abs(angDiff(yaw, Cam.yaw))) yaw = a - 1.02; pit = .1; d = T.big ? 9.5 : 4.4; }
+  if (T) { if (Cam.talkTo !== T) { Cam.talkTo = T; Cam.talk = talkView(T); } fx = lerp(P.x, T.x, .74); fz = lerp(P.z, T.z, .74); fy = T.y + (T.big ? 1.5 : 1.22 * (T.s || 1)); yaw = Cam.talk.yaw; pit = .06; d = Cam.talk.d; } else Cam.talkTo = null;
   Cam.tf = damp(Cam.tf || 0, T ? 1 : 0, 5, dt); if (!T && Cam.tf < .02) Cam.tf = 0; Cam.fx = damp(Cam.fx === undefined ? fx : Cam.fx, fx, 11, dt); Cam.fy = damp(Cam.fy === undefined ? fy : Cam.fy, fy, 9, dt); Cam.fz = damp(Cam.fz === undefined ? fz : Cam.fz, fz, 11, dt); if (hyp(Cam.fx - fx, Cam.fz - fz) > 25) { Cam.fx = fx; Cam.fy = fy; Cam.fz = fz; Cam.ry = yaw; }
   Cam.ry = Cam.ry === undefined ? yaw : Cam.ry + angDiff(yaw, Cam.ry) * (1 - Math.exp(-(T || Cam.tf > 0 ? 4 : 17) * dt)); Cam.rp = damp(Cam.rp === undefined ? pit : Cam.rp, pit, T || Cam.tf > 0 ? 4 : 17, dt); Cam.rd = damp(Cam.rd || d, d, 6, dt);
   const cp = Math.cos(Cam.rp), dx = -Math.sin(Cam.ry) * cp, dy = Math.sin(Cam.rp), dz = -Math.cos(Cam.ry) * cp; let D = Cam.rd; for (let s = .8; s <= Cam.rd; s += .4) { const y = Cam.fy + dy * s; if (Math.max(groundH(Cam.fx + dx * s, Cam.fz + dz * s), .0) + .3 > y) { D = Math.max(1.4, s - .3); break; } } Cam.cd = D < (Cam.cd || D) ? damp(Cam.cd || D, D, 18, dt) : damp(Cam.cd || D, D, 3, dt); D = Cam.cd;

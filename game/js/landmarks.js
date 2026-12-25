@@ -38,5 +38,5 @@ function buildProps() {
     }
     prop(m, x, z, { rot: R() * TAU, s, d: 1200, r: 7, dy: -.15, c: .38, ch: 7, ...o }); };
   const site = { V, R, free, take, gate, okay, scatter, tr };
-  buildVillage(site); buildPier(site); buildSkyline(site); buildShrines(site); buildOutposts(site); buildRoadLamps(site); plantForests(site); plantVillageTrees(site); scatterUndergrowth(site);
+  buildVillage(site); buildPier(site); buildGapura(site); buildSkyline(site); buildShrines(site); buildOutposts(site); buildRoadLamps(site); plantForests(site); plantVillageTrees(site); scatterUndergrowth(site);
 }

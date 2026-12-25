@@ -11,5 +11,6 @@ function stepParts(dt) {
     part(p.x, p.y, p.z, p.type, s * sx, s * p.asp, p.rot, p.seed, p.c[0] * f, p.c[1] * f, p.c[2] * f, p.a * Math.min(1, f));
   }
 }
+const contactShade = (x, y, z, r, off) => { if (!off) part(x, y + .025, z, 8, r, r, 0, 0, 0, 0, 0, .50); }; // soft dark pool where something stands
 const flame = (x, y, z, s, c = [1, .42, .08], k = 1) => { part(x, y + s * .75, z, 1, s * .62, s, 0, (x * 1.7 + z) % 1, c[0] * k * 1.5, c[1] * k * 1.5, c[2] * k * 1.5, .15); part(x, y + s * .5, z, 0, s * 1.9, s * 1.9, 0, 0, c[0] * .35 * k, c[1] * .35 * k, c[2] * .35 * k, 0); };
 

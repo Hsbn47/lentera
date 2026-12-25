@@ -112,16 +112,14 @@ function buildArchitecture(mk) {
 
   /* the lantern that hangs in the sky in place of a moon (unit height, scaled up when drawn) */
   /* the Sky Lantern: a dark frame plus four paper tiers that light separately */
-  const skyRadius = t => Math.pow(Math.sin(PI * (t * .8 + .1)), .7) * .46;
+  const skyRadius = t => Math.pow(Math.sin(PI * (t * .84 + .08)), .62) * .60;
   for (let tier = 0; tier < 4; tier++) mk('moontier' + tier, b => {
-    const p = []; for (let k = 0; k <= 4; k++) { const t = (tier + k / 4) / 4; p.push([skyRadius(t) * (k % 2 ? 1.04 : 1), t - .5]); }
-    b.weave(CLOTH.mendung, 9, 1.5).col([.95, .30, .045], 1); b.lathe(p, 36); b.weave();
+    const p = []; for (let k = 0; k <= 8; k++) { const t = (tier + k / 8) / 4; p.push([skyRadius(t) * (k % 2 ? 1.018 : 1), t - .5]); }
+    b.weave(CLOTH.mendung, 9, 1.5).col([.95, .30, .045], 1); b.lathe(p, 48); b.weave();
   });
   mk('moonframe', b => {
-    const dark = [.055, .018, .012], gold = [1, .52, .12]; b.col(dark, .02).cyl(.30, .26, .05, 24, -.55).cyl(.22, .17, .06, 24, .49).cyl(.12, .02, .10, 16, .55); b.col(gold, .7).cyl(.31, .31, .012, 24, -.51).cyl(.23, .23, .012, 24, .485);
-    for (const t of [.25, .5, .75]) { const r = skyRadius(t) * 1.045; b.col(gold, .8).cyl(r, r, .011, 36, t - .5055); }
-    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, p = []; for (let i = 0; i <= 10; i++) { const t = i / 10, r = Math.pow(Math.sin(PI * (t * .8 + .1)), .7) * .472; p.push([Math.sin(a) * r, t - .5, Math.cos(a) * r]); } b.col(dark, .03).tube(p, .006, 4); }
-    b.col(gold, .8).push(aT(0, -.62, 0)).ball(.05, 10).pop(); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; b.col([.75, .10, .03], .7).tube([[0, -.62, 0], [Math.sin(a) * .035, -.75, Math.cos(a) * .035], [Math.sin(a) * .055, -1.0, Math.cos(a) * .055]], [.012, .010, .003], 4); }
-    b.col(dark, .05).tube([[0, .64, 0], [0, 1.6, 0], [0, 4, 0]], .007, 5);
+    const dark = [.055, .022, .014], r0 = skyRadius(0), r1 = skyRadius(1); b.col(dark, .02).cyl(r0 * 1.02, r0 * .92, .045, 32, -.54).cyl(r1 * 1.02, r1 * .86, .05, 32, .49).cyl(r1 * .40, r1 * .14, .10, 20, .54);
+    for (const t of [.25, .5, .75]) { const r = skyRadius(t) * 1.012; b.col([.60, .25, .08], .25).cyl(r, r, .009, 48, t - .5045); }
+    b.col(dark, .02).push(aT(0, -.60, 0)).ball(.035, 10).pop(); b.col([.34, .06, .03], .2).tube([[0, -.62, 0], [0, -.72, 0], [0, -.98, 0]], [.020, .034, .052], 8);
   });
 }

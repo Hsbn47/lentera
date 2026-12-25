@@ -82,26 +82,6 @@ function buildMeshes() {
   const C = hexLin, mk = (n, f) => { const b = new MB(); b.R = RNG(n.length * 977 + n.charCodeAt(0) * 31 + n.charCodeAt(n.length - 1)); f(b, b.R); MESH[n] = b; };
   const BARK = C(0x7a5a3c), WOOD = C(0x8a5a34), DWOOD = C(0x5a3822), STONE = C(0xa39c8e), DST = C(0x77706a), BRICK = C(0xc2643c), GOLD = C(0xf0b840), THATCH = C(0xc79a55), LEAF = C(0x4c9a2a), PAPER = [1, 1, 1];
   /* ---------- plants ---------- */
-  const palm = (b, R, lod, bend = .9, nf = 11, droop = 0) => {
-    const pts = [], rs = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push([bend * t * t * 1.3, t * 6.6, 0]); rs.push(lerp(.24, .11, t) + (k === 0 ? .1 : 0)); }
-    b.s = 0; b.tube(pts, rs, lod ? 4 : 7, t => mixc(C(0x8d7455), C(0xb39a72), (t * 8 % 2) > 1 ? .2 : .8)); const [tx, ty] = pts[8];
-    if (!lod) { b.col(0x6b4a22); for (let k = 0; k < 4; k++) b.push(aT(tx + Math.sin(k * 1.6) * .2, ty - .15, Math.cos(k * 1.6) * .2)).ball(.17, 6).pop(); }
-    for (let f = 0; f < nf; f++) {
-      const a = f / nf * TAU + R() * .3, up = (f % 2 ? .5 : 1.05) - droop, L = R.r(2.9, 3.5), dk = C(0x12441f), lt = C(0x6c9f28); b.push(aT(tx, ty, 0), aRY(a));
-      const cur = t => [0, up * t * 1.55 - t * t * (1.9 + (f % 2) * .5), t * L * (1 - .1 * t)];
-      b.surf((u, v) => { const p = cur(u), w = .5 * Math.sin(PI * Math.pow(u * .94 + .05, .7)) * (lod ? 1.25 : .55), s = (v - .5) * 2; return [s * w, p[1] - Math.abs(s) * w * .45, p[2], .06 + u * .28]; }, lod ? 4 : 7, 2, (u, v) => mixc(dk, lt, .25 + u * .5 + (v === .5 ? .25 : 0)));
-      if (!lod) for (let k = 1; k < 13; k++) for (const s of [-1, 1]) { const t = k / 13, p = cur(t), q = cur(t + .1), l = .95 * Math.sin(PI * Math.pow(t * .9 + .08, .75)), c = mixc(dk, lt, .2 + t * .5 + R() * .25), sw = .08 + t * .3; const A = b.vert(0, p[1], p[2], s * .3, 1, .1, c, sw), B = b.vert(0, q[1], q[2], s * .3, 1, .1, c, sw), D = b.vert(s * l, p[1] - l * .52, q[2] + .28, s * .3, 1, .2, mixc(c, lt, .4), sw + .08); b.tri(A, B, D); b.tri(D, B, A); }
-      b.pop();
-    }
-  };
-  mk('palm', (b, R) => palm(b, R, 0)); mk('palm_l', (b, R) => palm(b, R, 1));
-  mk('palmbent', (b, R) => palm(b, R, 0, 2.5, 9, .3)); mk('palmbent_l', (b, R) => palm(b, R, 1, 2.5, 9, .3));
-  const tree = (nm, dk, lt, blobs, sz, n, th, extra) => { for (const lod of [0, 1]) mk(nm + (lod ? '_l' : ''), (b, R) => {
-    b.tube([[0, -.2, 0], [.08, th * .4, .05], [-.05, th * .75, 0], [0, th + .6, 0]], [.42, .27, .23, .16], lod ? 5 : 8, t => mixc(C(0x5e432c), C(0x8d6a47), t)); if (!lod) for (const [x, y, z] of blobs) b.tube([[0, th * .7, 0], [x * .5, lerp(th * .8, y, .5), z * .5], [x, y, z]], [.17, .12, .07], 5, () => C(0x6d5036));
-    for (const [x, y, z, r] of blobs) { if (lod) { b.push(aT(x, y, z)); b.s = .05; b.ico(r, 1, .2, 2.5, x + 9, N => mixc(dk, lt, smooth(-.8, 1, N[1]) * .85), 0, [1.02, .85, 1.02]); b.pop(); b.s = 0; } else b.leafBall(x, y, z, r, n, dk, lt, sz); } if (extra) extra(b, R, lod); }); };
-  tree('tree', C(0x0d3418), C(0x5c8f22), [[0, 5.3, 0, 1.9], [1.5, 4.3, .5, 1.45], [-1.45, 4.5, -.3, 1.5], [.2, 4.2, -1.5, 1.35], [-.3, 4.1, 1.5, 1.4]], .48, 125, 3, (b, R, l) => { if (!l) { b.col(0xffa62b); for (let i = 0; i < 9; i++) { const a = R() * TAU; b.push(aT(Math.cos(a) * R.r(1.4, 2.5), R.r(3, 4), Math.sin(a) * R.r(1.4, 2.5))).ball(.15, 6, 1, 1.25, 1).pop(); } } });
-  tree('flame', C(0x7a150a), C(0xe2621a), [[0, 4.7, 0, 1.6], [2, 4.4, .4, 1.35], [-1.9, 4.5, .5, 1.4], [.3, 4.35, -1.9, 1.3], [-.2, 4.3, 1.9, 1.3]], .42, 115, 3.2);
-  tree('frangipani', C(0xb8541e), C(0xf6d9a4), [[0, 3.1, 0, 1.15], [1.1, 2.7, .3, .9], [-1, 2.8, -.2, .95], [.1, 2.6, 1.05, .85], [-.1, 2.6, -1.05, .85]], .34, 95, 1.9);
   const banyan = (b, R, lod) => {
     const dk = C(0x0c301c), lt = C(0x497f2a); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, c = Math.cos(a), s = Math.sin(a); b.tube([[c * 2.1, -.3, s * 2.1], [c * 1.1, .7, s * 1.1], [c * .6, 3, s * .6], [c * 1.6, 6, s * 1.6], [c * 3.6, 7.6, s * 3.6]], [.35, .45, .55, .35, .16], lod ? 4 : 7, t => mixc(C(0x66503a), C(0x93785a), t)); }
     const bl = [[0, 9.6, 0, 3.4]]; for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + .2; bl.push([Math.cos(a) * 4.2, 7.9 + (k % 2) * .8, Math.sin(a) * 4.2, 2.6]); }
@@ -115,13 +95,9 @@ function buildMeshes() {
     for (let q = 0; q < (lod ? 10 : 30); q++) { const t = R.r(.38, 1), p = at(t), aa = R() * TAU, l = R.r(.6, 1.15) * (lod ? 1.7 : 1), dx = Math.cos(aa), dz = Math.sin(aa), c = mixc(C(0x1c5a24), C(0x7fae32), R()), w = lod ? .2 : .1; const A = b.vert(p[0] + dz * w, p[1], p[2] - dx * w, dx * .4, 1, dz * .4, c, .14), B = b.vert(p[0] - dz * w, p[1], p[2] + dx * w, dx * .4, 1, dz * .4, c, .14), D = b.vert(p[0] + dx * l, p[1] - l * .55, p[2] + dz * l, dx * .4, 1, dz * .4, c, .26); b.tri(A, B, D); b.tri(D, B, A); }
   } b.s = 0; };
   mk('bamboo', (b, R) => bamboo(b, R, 0)); mk('bamboo_l', (b, R) => bamboo(b, R, 1));
-  mk('bush', b => { b.leafBall(0, .55, 0, .85, 60, C(0x11421c), C(0x5a902a), .34); b.leafBall(.7, .4, .3, .55, 30, C(0x11421c), C(0x5a902a), .32); });
-  mk('hibiscus', (b, R) => { b.leafBall(0, .6, 0, .8, 50, C(0x103c1c), C(0x43802a), .34); for (let i = 0; i < 16; i++) { const a = R() * TAU, u = R.r(.0, .95), q = Math.sqrt(1 - u * u), x = Math.cos(a) * q * .85, y = .6 + u * .72, z = Math.sin(a) * q * .85; b.s = .04; for (let k = 0; k < 5; k++) { const t = k / 5 * TAU; b.push(aT(x, y, z), aRY(PI / 2 - a), aRX(PI / 2 - u * 1.2)); const c = [1, .95, .9]; const A = b.vert(0, .03, 0, 0, 1, 0, [.9, .5, .3]), B = b.vert(Math.cos(t - .5) * .14, .07, Math.sin(t - .5) * .14, 0, 1, 0, c), D = b.vert(Math.cos(t + .5) * .14, .07, Math.sin(t + .5) * .14, 0, 1, 0, c); b.tri(A, D, B); b.tri(A, B, D); b.pop(); } } b.s = 0; });
-  mk('fern', (b, R) => { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, L = R.r(.8, 1.2); b.push(aRY(a)); b.surf((u, v) => { const w = .17 * Math.sin(PI * (u * .9 + .08)); return [(v - .5) * 2 * w, .1 + u * .95 - u * u * .85 - Math.abs(v - .5) * .1, u * L, u * .15]; }, 5, 2, u => mixc(C(0x164a22), C(0x74a830), u)); b.pop(); } });
   mk('deadtree', (b, R) => { const c = () => C(0x4a4148); b.tube([[0, -.2, 0], [.1, 1.4, 0], [-.1, 2.8, .1], [.3, 4.2, 0]], [.32, .22, .15, .05], 6, c); for (let k = 0; k < 6; k++) { const a = k * 1.9, y = 1.5 + k * .4; b.tube([[0, y, 0], [Math.cos(a) * .8, y + .6, Math.sin(a) * .8], [Math.cos(a) * 1.3, y + 1.5, Math.sin(a) * 1.3]], [.1, .06, .02], 4, c); } });
-  for (const [n, s, sc] of [['rock1', 3, [1.1, .85, .95]], ['rock2', 11, [1, 1.35, .9]], ['rock3', 27, [1.5, .6, 1.1]]]) mk(n, b => b.ico(1, 2, .33, 1.7, s, (N, p) => mixc(mixc(C(0x6f6a68), C(0xa79f94), smooth(-1, 1, N[1] + (hash2(p[0] * 99 | 0, p[2] * 99 | 0) - .5) * .5)), C(0x6f9a3e), smooth(.62, .85, N[1]) * .8), 1, sc));
   /* ---------- buildings and shadow puppets have their own files ---------- */
-  buildArchitecture(mk); buildWayang(mk);
+  buildArchitecture(mk); buildWayang(mk); buildFigures(mk); buildPierModels(mk); buildFlora(mk);
   const lanternP = (b, r, h, n) => { const p = []; for (let k = 0; k <= n; k++) { const t = k / n, q = Math.pow(Math.sin(PI * (t * .8 + .1)), .7) * r; p.push([q, t * h]); if (k < n) p.push([q * 1.035, (t + .5 / n) * h]); } return p; };
   mk('biglantern', b => { b.col([1, .62, .28], 1); b.lathe(lanternP(b, 2.5, 5, 10), 16); b.col(GOLD); b.push(aT(0, -.15, 0)).cyl(1.3, 1.4, .3, 12).pop(); b.push(aT(0, 4.85, 0)).cyl(1.4, 1.2, .4, 12).pop(); });
   mk('lantern', b => { b.col(PAPER, 1); b.lathe(lanternP(b, .24, .4, 4), 10); b.col(0x3a2418).cyl(.12, .12, .05, 8, -.03).cyl(.12, .1, .06, 8, .39); b.col(0xe03a24); b.s = .1; b.box(.05, .2, .05, 0, -.24, 0); b.s = 0; });

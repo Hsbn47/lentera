@@ -23,7 +23,7 @@ function scatterUndergrowth({ V, R, take, okay, scatter }) {
     const h = groundH(x, z); if (h < -6) return; const n = slopeAt(x, z), v = volcMask(x, z), k = R(); if (hyp(x - V.x, z - V.z) < 36 && h > 0) return;
     if (n < .84 || v > .5 || h < 1) { if (R() < .3 && okay(x, z, 5)) { const s = R.r(.5, 2.2) * (h < 1 ? .8 : 1); prop(R.pick(['rock1', 'rock2', 'rock3']), x, z, { s, rot: R() * TAU, dy: -.35 * s, c: .95, ch: 1.3, d: 300 + s * 200, r: 2, t: v > .4 ? [.45, .4, .42] : [1, 1, 1] }); take(x, z, s * 2); } return; }
     if (terrMask(x, z) > .5 && splAt(x, z, 1) > .05) return; if (!okay(x, z, 2.2)) return;
-    if (k < .42) prop('bush', x, z, { s: R.r(.6, 1.3), rot: R() * TAU, d: 240, dy: -.1, t: savannaMask(x, z) > .5 ? [1.5, 1.1, .6] : [1, 1, 1] }); else if (k < .72) prop('fern', x, z, { s: R.r(.7, 1.4), rot: R() * TAU, d: 140 }); else if (k < .86) prop('hibiscus', x, z, { s: R.r(.7, 1.2), rot: R() * TAU, d: 200, t: R.pick([[1, .3, .3], [1, .75, .3], [1, .5, .9]]) }); else { const s = R.r(.4, 1.3); prop(R.pick(['rock1', 'rock2', 'rock3']), x, z, { s, rot: R() * TAU, dy: -.3 * s, c: .95, ch: 1.3, d: 320, r: 2 }); } take(x, z, 2.2);
+    if (k < .42) prop('bush', x, z, { s: R.r(.6, 1.3), rot: R() * TAU, d: 240, dy: -.1, t: savannaMask(x, z) > .5 ? [1.5, 1.1, .6] : [1, 1, 1] }); else if (k < .72) prop('fern', x, z, { s: R.r(.7, 1.4), rot: R() * TAU, d: 140 }); else if (k < .86) prop('hibiscus', x, z, { s: R.r(.7, 1.2), rot: R() * TAU, d: 200, t: R.pick([[1, 1, 1], [1.06, 1, .9], [.92, 1, .96]]) }); else { const s = R.r(.4, 1.3); prop(R.pick(['rock1', 'rock2', 'rock3']), x, z, { s, rot: R() * TAU, dy: -.3 * s, c: .95, ch: 1.3, d: 320, r: 2 }); } take(x, z, 2.2);
   });
   W.free = okay; W.take = take; W.R = R;
 }

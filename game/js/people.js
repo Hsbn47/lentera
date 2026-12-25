@@ -3,9 +3,10 @@
 /* ---------- people ---------- */
 const SK = [[.52, .27, .14], [.62, .35, .2], [.42, .2, .1], [.7, .42, .26]], hx = hexLin;
 function human(o) {
+  if (o.pal.fig) return figure(o);
   const pal = o.pal, s = o.s || 1, sp = o.spd || 0, ph = o.ph || 0, t = E.time + (o.seed || 0), mv = clamp(sp / 5, 0, 1), run = clamp((sp - 5.5) / 4, 0, 1), sw = Math.sin(ph) * (.62 * mv + .3 * run), sw2 = Math.sin(ph + PI) * (.62 * mv + .3 * run), bob = Math.abs(Math.cos(ph)) * .06 * mv + (1 - mv) * Math.sin(t * 1.8) * .008;
   const hy = .84; let root = aTRS(o.x, o.y + (hy + bob) * s, o.z, (o.lean || 0) + mv * .06 + run * .2, o.yaw, o.bank || 0, s); if (o.swim) root = aTRS(o.x, o.y + .72 * s, o.z, 1.25, o.yaw, Math.sin(ph) * .12, s); if (o.roll) root = aMul(aT(o.x, o.y + .6, o.z), aMul(aRY(o.yaw), aMul(aRX(o.roll * TAU), aT(0, -.05, 0)))); if (o.sit) root = aTRS(o.x, o.y + (o.sitH || .4) * s, o.z, o.lean || 0, o.yaw, o.bank || 0, s);
-  const D = (n, m, c) => draw(n, m, c[0], c[1], c[2], o.glow || 0); const top = pal.top, tw = Math.sin(ph) * .12 * mv, tor = aMul(root, aRY(tw));
+  contactShade(o.x, o.y, o.z, .42 * s, o.air || o.swim || o.glide); const D = (n, m, c) => draw(n, m, c[0], c[1], c[2], o.glow || 0); const top = pal.top, tw = Math.sin(ph) * .12 * mv, tor = aMul(root, aRY(tw));
   D('h_torso', tor, top); D('h_belt', tor, pal.belt || [.8, .5, .1]);
   const hd = aMul(tor, aTRS(0, .8, .01, (o.nod || 0) - run * .15 - (o.swim ? 1.0 : 0) + Math.sin(t * .9) * .03, (o.look || 0) - tw + (o.talk ? Math.sin(t * 2.3) * .1 : 0), 0));
   D('h_head', hd, pal.skin); const bl = (t * .35 + (o.seed || 0)) % 1 < .035 ? .1 : 1; draw('h_eyes', bl < 1 ? aMul(hd, aTRS(0, .018, 0, 0, 0, 0, 1, .12, 1)) : hd, 1, 1, 1, 1, 0); if (o.talk && Math.sin(t * 17) > 0) draw('h_mouth', hd, 1, 1, 1, 0, 0); draw('h_face', hd, 1, 1, 1, 0, 0);
@@ -21,6 +22,6 @@ function human(o) {
   if (o.hold) { const m = aMul(rh, o.hold === 'staff' ? (o.glide || o.swim ? aTRS(0, 0, 0, 1.4) : aTRS(0, 0, 0, o.atk > 0 ? 1.9 : 1.45 + sw2 * .25, 0, 0)) : aTRS(0, 0, 0, o.hold === 'rod' ? 1.0 : 1.4)); draw(o.hold, m, 1, 1, 1, 0); if (o.hold === 'staff') { draw('stafflamp', m, 1, 1, 1, 1.5 + E.night); return aPt(m, 0, .9, .28); } }
   return null;
 }
-const HERO = { skin: SK[1], top: hx(0x262c6e), sleeve: hx(0xe8d3a4), belt: hx(0xe39a26), skirt: hx(0xa8321a), pants: hx(0x1c1f3e), pants2: hx(0x1c1f3e), shoe: hx(0x7a4524), hair: hx(0x2a1a18), hairT: 'h_hairS', hat: 'h_caping', scarf: hx(0xd8341a) };
-const pal = (sk, top, skirt, hairT, o = {}) => ({ skin: SK[sk], top: hx(top), sleeve: hx(o.sl || top), skirt: skirt ? hx(skirt) : 0, belt: hx(o.belt || 0xf2b430), hairT, hair: hx(o.hc || 0x1a1412), pants: o.pants ? hx(o.pants) : 0, long: o.long, hat: o.hat, hatC: o.hatC ? hx(o.hatC) : 0, beard: o.beard, scarf: o.scarf ? hx(o.scarf) : 0 });
+const HERO = { fig: 'raya', skin: SK[1], top: hx(0x262c6e), sleeve: hx(0xe8d3a4), belt: hx(0xe39a26), skirt: hx(0xa8321a), pants: hx(0x1c1f3e), pants2: hx(0x1c1f3e), shoe: hx(0x7a4524), hair: hx(0x2a1a18), hairT: 'h_hairS', hat: 'h_caping', scarf: hx(0xd8341a) };
+const pal = (sk, top, skirt, hairT, o = {}) => ({ skin: SK[sk], top: hx(top), sleeve: hx(o.sl || top), skirt: skirt ? hx(skirt) : 0, belt: hx(o.belt || 0xf2b430), hairT, hair: hx(o.hc || 0x1a1412), pants: o.pants ? hx(o.pants) : 0, long: o.long, hat: o.hat, hatC: o.hatC ? hx(o.hatC) : 0, beard: o.beard, scarf: o.scarf ? hx(o.scarf) : 0, fig: o.fig });
 
