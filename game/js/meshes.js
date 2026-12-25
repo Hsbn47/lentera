@@ -27,6 +27,7 @@ class MB {
     for (const f of [[3, 2, 6, 7], [1, 0, 4, 5], [2, 1, 5, 6], [0, 3, 7, 4], [7, 6, 5, 4], [0, 1, 2, 3]]) this.face(f.map(i => p[i])); this.long = 0; return this;
   }
   lathe(pr, seg = 12, o = {}) { // profile [[r,y,col?],...] bottom to top
+    if (this.lod) seg = Math.max(5, Math.round(seg * .5));
     const n = pr.length;
     for (let k = 0; k < n - 1; k++) {
       const [r0, y0, c0] = pr[k], [r1, y1, c1] = pr[k + 1], dl = Math.hypot(r1 - r0, y1 - y0) || 1; let N0 = [(y1 - y0) / dl, (r0 - r1) / dl], N1 = N0;
@@ -44,6 +45,7 @@ class MB {
     this.lathe([[0, -len - r1], [r1 * .75, -len - r1 * .7], [r1, -len], [r0, 0], [r0 * .75, r0 * .7], [0, r0]], seg); return this;
   }
   tube(pts, rs, seg = 6, cf) {
+    if (this.lod) { seg = Math.max(3, Math.round(seg * .5)); if (pts.length > 8) { const keep = pts.map((_, i) => i).filter(i => i % 2 === 0 || i === pts.length - 1); if (typeof rs !== 'number') rs = keep.map(i => rs[i]); pts = keep.map(i => pts[i]); } }
     let prev = null, run = this.n * .37 % 5; const n = pts.length;
     for (let k = 0; k < n; k++) {
       const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], d = vnorm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), u = vnorm(vcross(Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0], d)), w = vcross(d, u), r = typeof rs === 'number' ? rs : rs[k], id = []; if (k) run += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1], pts[k][2] - pts[k - 1][2]);
@@ -82,7 +84,7 @@ class MB {
 
 const MESH = {};
 function buildMeshes() {
-  const C = hexLin, mk = (n, f) => { const b = new MB(); b.R = RNG(n.length * 977 + n.charCodeAt(0) * 31 + n.charCodeAt(n.length - 1)); f(b, b.R); MESH[n] = b; };
+  const C = hexLin, MADE = {}, mk = (n, f, light) => { const b = new MB(); b.R = RNG(n.length * 977 + n.charCodeAt(0) * 31 + n.charCodeAt(n.length - 1)); if (light) b.lod = light; f(b, b.R); MESH[light ? n + '_l' : n] = b; MADE[n] = f; };
   const BARK = C(0x6b5743), WOOD = C(0x86694c), DWOOD = C(0x5c4635), STONE = C(0x8c867a), DST = C(0x6d675e), BRICK = C(0x84503a), GOLD = C(0x9a7440), THATCH = C(0xc79a55), LEAF = C(0x4c9a2a), PAPER = [1, 1, 1];
   /* ---------- plants ---------- */
   const banyan = (b, R, lod) => {
@@ -149,9 +151,11 @@ function buildMeshes() {
   mk('staff', b => { b.col(DWOOD).cyl(.028, .024, 1.75, 6, -.65); b.col(GOLD).cyl(.036, .036, .07, 6, .4); b.col(DWOOD); b.tube([[0, 1.05, 0], [0, 1.22, .06], [0, 1.24, .2], [0, 1.14, .28]], .022, 5); });
   mk('stafflamp', b => { b.push(aT(0, .74, .28)); b.col([1, .6, .22], 1); b.lathe([[.08, 0], [.13, .1], [.13, .22], [.08, .32]], 6, { flat: 1 }); b.col(0x3a2418).cyl(.14, .14, .03, 6, -.02).cyl(.15, .03, .1, 6, .31); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.push(aT(Math.sin(a) * .135, 0, Math.cos(a) * .135)).box(.016, .33, .016).pop(); } b.pop(); });
   mk('ladle', b => { b.col(WOOD).cyl(.02, .02, .6, 5, -.1); b.push(aT(0, .52, 0)).ball(.07, 7).pop(); }); mk('rod', b => { b.col(0xb8a04c).cyl(.025, .008, 2.6, 5, -.2); });
-  mk('glider', b => { b.weave(CLOTH.mendung, 9, 2); b.surf((u, v) => { const k = u * 2 - 1, a = Math.abs(k); return [k * 2.6, .55 - a * a * .55 + Math.sin(v * PI) * .12, .75 - v * (1.5 - a * .75) - a * .45, 0]; }, 16, 5, (u, v) => { const a = Math.abs(u * 2 - 1); return v < .1 ? C(0xe39a26) : a < .06 ? C(0xe39a26) : a < .5 ? C(0x9c2814) : a < .56 ? C(0xe39a26) : C(0x20265e); }); b.weave(); b.col(0xb8a04c); b.tube([[-2.6, 0, .3], [0, .55, .75], [2.6, 0, .3]], .03, 5); b.tube([[0, .6, .75], [0, .6, -.75]], .03, 5); b.tube([[-.5, -.35, .1], [.5, -.35, .1]], .03, 5); b.tube([[-.5, -.35, .1], [0, .55, .1], [.5, -.35, .1]], .02, 5); for (const s of [-1, 0, 1]) b.surf((u, v) => [s * .5 + (v - .5) * .12, .55 - u * .3 + Math.sin(u * 7) * .06, -.75 - u * 1.8, u * .3], 7, 1, () => s ? C(0xe39a26) : C(0x9c2814)); });
+  mk('glider', b => { b.weave(CLOTH.mendung, 9, 2); b.surf((u, v) => { const k = u * 2 - 1, a = Math.abs(k); return [k * 2.6, .55 - a * a * .55 + Math.sin(v * PI) * .12, .75 - v * (1.5 - a * .75) - a * .45, 0]; }, 40, 6, (u, v) => { const a = Math.abs(u * 2 - 1); return v < .1 ? C(0xa87a3c) : a < .06 ? C(0xa87a3c) : a < .5 ? C(0x84402f) : a < .56 ? C(0xa87a3c) : C(0x2e3f5c); }); b.weave(); b.col(0xb8a04c); b.tube([[-2.6, 0, .3], [0, .55, .75], [2.6, 0, .3]], .03, 5); b.tube([[0, .6, .75], [0, .6, -.75]], .03, 5); b.tube([[-.5, -.35, .1], [.5, -.35, .1]], .03, 5); b.tube([[-.5, -.35, .1], [0, .55, .1], [.5, -.35, .1]], .02, 5); for (const s of [-1, 0, 1]) b.surf((u, v) => [s * .5 + (v - .5) * .12, .55 - u * .3 + Math.sin(u * 7) * .06, -.75 - u * 1.8, u * .3], 7, 1, () => s ? C(0xa87a3c) : C(0x84402f)); });
   /* ---------- animals and gloom ---------- */
   /* grass and flowers, instanced on the GPU */
   const g = { v: [], i: [] }; for (let k = 0; k < 6; k++) { const n = g.v.length / 3; g.v.push(-1, 0, k, 1, 0, k, -.72, .5, k, .72, .5, k, 0, 1, k); g.i.push(n, n + 1, n + 3, n, n + 3, n + 2, n + 2, n + 3, n + 4); } MESH._grass = g;
   const f = { v: [], i: [] }; f.v.push(-.1, 0, 0, .1, 0, 0, 0, 1, 0); f.i.push(0, 1, 2); for (let k = 0; k < 5; k++) { const n = f.v.length / 3; f.v.push(k, 0, 1, k, 1, 1, k, 2, 1, k, 3, 1); f.i.push(n, n + 1, n + 2, n, n + 2, n + 3); } MESH._flower = f;
+  /* lighter copies for the middle distance, cut from the same instructions */
+  for (const n of ['shrine', 'temple', 'hearth', 'bale', 'stall', 'stall2', 'gate', 'panggung', 'menara', 'talllamp', 'pole', 'flagpole', 'lamppost', 'lantern', 'barrel', 'pots', 'wreck', 'scarecrow', 'sluice', 'wheel', 'penjor', 'jukung', 'chicken', 'chickhead', 'goat', 'goatleg', 'buffalo', 'hoof', 'fern', 'keladi', 'pandan', 'hibiscus']) if (MADE[n] && !MADE[n + '_l']) mk(n, MADE[n], .42);
 }

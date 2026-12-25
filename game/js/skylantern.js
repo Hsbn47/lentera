@@ -24,8 +24,8 @@ function showSkyLantern({ ex, ey, ez, T, N }) {
   const { dir, far, size, tiers } = SkyLantern, power = tiers.reduce((a, b) => a + b) / 4;
   const place = d => [ex + dir[0] * d, ey + dir[1] * d, ez + dir[2] * d];
   const body = aTRS(...place(far), 0, T * .035, Math.sin(T * .23) * .025, size), flicker = .06 * Math.sin(T * 1.7);
-  draw('moonframe', body, 1, 1, 1, .45 + .55 * power, 0);
-  tiers.forEach((glow, i) => draw('moontier' + i, body, lerp(.20, 1, glow), lerp(.34, 1, glow), lerp(4.2, 1, glow), lerp(.20, lerp(1, 1.3, N) + flicker, glow), 0));
+  draw('moonframe', body, 1, 1, 1, .62 + .38 * power, 0);
+  tiers.forEach((glow, i) => draw('moontier' + i, body, lerp(.20, 1, glow), lerp(.34, 1, glow), lerp(4.2, 1, glow), lerp(lerp(.40, .22, N), lerp(1, 1.3, N) + flicker, glow), 0));
   const halo = (.12 + .5 * N) * (.16 + 1.1 * power), [x, y, z] = place(far * 1.12);
   part(x, y, z, 0, 560, 560, 0, 0, .34 * halo, .085 * halo, .012 * halo, 0);
   part(x, y, z, 0, 1500, 1000, 0, 0, .05 * halo, .013 * halo, .004 * halo, 0);

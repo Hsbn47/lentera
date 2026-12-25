@@ -9,7 +9,7 @@ const ITEMS = {
 const HOT = ['mango', 'coconut', 'chili', 'meal', 'cracker'];
 const newState = () => ({ step: 0, lit: {}, gates: [0, 0, 0], grove: 0, boat: 0, glider: 0, farmer: 0, jati: 0, dewi: 0, turtle: 0, cook: 0, hens: [0, 0, 0], hen: 0, inv: { mango: 2, coconut: 1 }, coins: 10, hp: 5, max: 5, shards: [], chests: [], seen: [], kills: 0, time: 0, track: null, boss: 0 });
 let S = newState();
-const E = { time: 0, hour: 8, wind: .8, wet: 0, night: 0, cloud: .45, weather: 'clear', wt: 90, gloom: 0 };
+const E = { time: 0, hour: 8, wind: .8, wet: 0, night: 0, cloud: .28, weather: 'clear', wt: 90, gloom: 0 };
 const P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: PI, mode: 'walk', ground: 1, st: 1, em: 1, inv: 0, atk: 0, cd: 0, hot: 0, roll: 0, ph: 0, spd: 0, dead: 0, lamp: 1, combo: 0 };
 const Boat = { x: 0, z: 0, yaw: PI, v: 0, roll: 0 };
 const Cam = { yaw: PI, pitch: .2, dist: 6.4, shake: 0, eye: [0, 5, 0], at: [0, 0, 0], fov: .92 };
