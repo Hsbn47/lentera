@@ -16,4 +16,16 @@ function quests() {
   if (S.step === 3) q.push({ id: 'free', n: 'Festival of Lights', t: `Explore freely · Kunang ${S.shards.length}/${SHARDS.length} · Chests ${S.chests.length}/${CHESTS.length}`, p: null, main: 1 });
   return q;
 }
-function questTick() { const q = quests(); if (!q.some(x => x.id === S.track)) S.track = q.length ? (q.find(x => x.main) || q[0]).id : null; UI.quests(q); }
+
+// The one place that decides which quest is followed. The tracker text, map, minimap,
+// waypoint and route all read UI.cur, so they cannot disagree. Pass an id to switch.
+function followQuest(id, dt = 0) {
+  const list = quests();
+  if (id) S.track = id;
+  if (!list.some(q => q.id === S.track)) S.track = list.length ? (list.find(q => q.main) || list[0]).id : null;
+  UI.cur = list.find(q => q.id === S.track) || null;
+  updateRoute(dt, UI.cur && UI.cur.p);
+  if (UI.quests(list) && UI.open === 'mapw') UI.map();
+  return list;
+}
+function questTick() { followQuest(); }

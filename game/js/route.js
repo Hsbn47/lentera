@@ -1,6 +1,6 @@
 'use strict';
 /* LENTERA: finds the way along real roads to the tracked quest, for the map and minimap */
-const Route = { nodes: [], links: [], path: [], wait: 0 };
+const Route = { nodes: [], links: [], path: [], goal: null, wait: 0 };
 
 function buildRoadNetwork() {
   const { nodes, links } = Route, join = (a, b, cost) => { links[a].push([b, cost]); links[b].push([a, cost]); };
@@ -38,6 +38,7 @@ function findRoute(from, to) {
 
 function updateRoute(dt, goal) {
   Route.wait -= dt;
+  if (goal !== Route.goal) { Route.goal = goal; Route.wait = 0; } // a new goal never waits its turn
   if (!goal) { Route.path = []; return; }
   if (Route.wait > 0) return;
   Route.wait = .5;
