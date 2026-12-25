@@ -7,8 +7,9 @@ function lockPtr() { try { const r = cv.requestPointerLock && cv.requestPointerL
 const locked = () => document.pointerLockElement === cv;
 function startGame(cont) {
   if (!running || !E.title || E.starting) return; E.starting = 1; Snd.init(); Snd.fx('quest'); UI.fade(() => {
-    if (!cont) { try { localStorage.removeItem(SAVE); } catch (e) { } S = newState(); HERO.pack = 0; setupWorld(); resetPlayer(); E.hour = ARRIVAL.hour; SkyLantern.tiers = [0, 0, 0, 0]; } else { setupWorld(); resetPlayer(); loadSave(); }
-    E.title = 0; E.starting = 0; PARTS.length = 0; for (let i = 0; i < 34; i++) { const t = i * .42; puff({ x: VOLC.x + rnd(-6, 6) + t * 3.4, y: W.lavaY + 24 + t * 4.6, z: VOLC.z + rnd(-6, 6) + t * .6, vx: 3.4, vy: 5, vz: .6, type: 6, s0: 9, s1: 38, life: 15, t, c: [.36, .32, .34], a: .6, k: .62 }); } SKYL.length = 0; E.weather = 'clear'; E.wt = 130; E.cloud = .28; E.wet = 0; document.body.classList.remove('title'); $('#title').classList.remove('on'); questTick(); UI.sig = ''; if (!cont) UI.banner('Teluk Lentera', 'Find Nenek Sari in the village ahead');
+    if (!cont) { try { localStorage.removeItem(SAVE); } catch (e) { } S = newState(); HERO.pack = 0; setupWorld(); resetPlayer(); E.hour = ARRIVAL.hour; } else { setupWorld(); resetPlayer(); loadSave(); }
+    E.title = 0; E.starting = 0; SkyLantern.tiers = SkyLantern.tiers.map((_, i) => +(i < lanternPower() * 4)); // drop the glow the title lent it
+    PARTS.length = 0; for (let i = 0; i < 34; i++) { const t = i * .42; puff({ x: VOLC.x + rnd(-6, 6) + t * 3.4, y: W.lavaY + 24 + t * 4.6, z: VOLC.z + rnd(-6, 6) + t * .6, vx: 3.4, vy: 5, vz: .6, type: 6, s0: 9, s1: 38, life: 15, t, c: [.36, .32, .34], a: .6, k: .62 }); } SKYL.length = 0; E.weather = 'clear'; E.wt = 130; E.cloud = .28; E.wet = 0; document.body.classList.remove('title'); $('#title').classList.remove('on'); questTick(); UI.sig = ''; if (!cont) UI.banner('Teluk Lentera', 'Find Nenek Sari in the village ahead');
   });
 }
 addEventListener('keydown', e => {
