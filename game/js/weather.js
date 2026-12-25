@@ -1,0 +1,14 @@
+'use strict';
+/* LENTERA: day and night, rain, wind and light */
+/* ---------- time, sky, weather ---------- */
+const KEYS = [ // hour, sun, ambient sky, ambient ground, zenith, horizon, exposure
+  [0, [.30, .42, .80], [.10, .15, .33], [.06, .07, .12], [.008, .02, .075], [.03, .075, .18], 1.22], [4.8, [.28, .36, .70], [.11, .15, .33], [.06, .07, .12], [.012, .03, .11], [.08, .09, .2], 1.2],
+  [6, [1.7, .8, .42], [.30, .32, .52], [.2, .16, .14], [.10, .2, .5], [1.0, .5, .34], 1.05], [7.4, [2.35, 1.6, .92], [.27, .36, .56], [.21, .17, .12], [.075, .25, .66], [.62, .60, .60], .86], [9.5, [2.45, 1.95, 1.32], [.25, .39, .60], [.21, .19, .12], [.045, .21, .66], [.36, .60, .80], .84],
+  [14.5, [2.45, 1.98, 1.38], [.25, .39, .60], [.21, .19, .12], [.045, .21, .66], [.36, .60, .80], .84], [16.8, [2.6, 1.5, .70], [.28, .32, .50], [.23, .17, .12], [.08, .22, .58], [.80, .55, .36], .88], [18, [2.3, .95, .38], [.38, .33, .52], [.26, .18, .16], [.13, .16, .46], [1.25, .50, .25], 1.05],
+  [19.1, [.35, .28, .5], [.17, .18, .38], [.09, .08, .12], [.03, .05, .2], [.34, .18, .28], 1.18], [20.4, [.30, .42, .80], [.10, .15, .33], [.06, .07, .12], [.008, .02, .075], [.03, .075, .18], 1.22], [24, [.30, .42, .80], [.10, .15, .33], [.06, .07, .12], [.008, .02, .075], [.03, .075, .18], 1.22]];
+function stepEnv(dt, frozen) {
+  E.time += dt; if (!frozen) E.hour = (E.hour + dt / 26) % 24; const h = E.hour; let i = 0; while (KEYS[i + 1][0] < h) i++; const a = KEYS[i], b = KEYS[i + 1], t = (h - a[0]) / (b[0] - a[0]); [E.sunC, E.ambS, E.ambG, E.skyT, E.skyH] = [1, 2, 3, 4, 5].map(k => mixc(a[k], b[k], t)); E.expo = lerp(a[6], b[6], t);
+  if (!frozen) { E.wt -= dt; if (E.wt <= 0) { const r = Math.random(); E.weather = E.weather !== 'clear' ? 'clear' : r < .4 ? 'rain' : 'cloudy'; E.wt = E.weather === 'clear' ? rnd(110, 200) : rnd(45, 80); if (E.weather === 'rain') UI.toast('Warm rain sweeps in from the sea'); } } E.wet = damp(E.wet, E.weather === 'rain' ? 1 : 0, .35, dt); E.cloud = damp(E.cloud, E.weather === 'clear' ? .42 : 1, .3, dt); E.wind = damp(E.wind, .75 + E.wet * .7 + smooth(30, 80, P.y) * .5, .5, dt);
+  const an = (h - 6) / 12 * PI, sun = vnorm([Math.cos(an), Math.sin(an) * .9, .42]); E.sunP = sun; E.sunG = smooth(-.12, .08, sun[1]) * (1 - E.wet * .8); E.night = smooth(.06, -.16, sun[1]); E.sunD = sun[1] > -.04 ? vnorm([sun[0], Math.max(sun[1], .16), sun[2]]) : vnorm([-sun[0] * .6, Math.max(.45, -sun[1]), .5]); const hand = smooth(-.04, .09, Math.abs(sun[1] + .04)); E.sunC = E.sunC.map(c => c * (.25 + .75 * hand) * lerp(1, .38, E.wet)); const gr = (c, k) => { const l = (c[0] + c[1] + c[2]) / 3; return c.map(v => lerp(v, l * .8, k)); }; E.skyT = gr(E.skyT, E.wet * .65); E.skyH = gr(E.skyH, E.wet * .6); E.fogK = lerp(.00125, .0032, E.wet) * lerp(1, .8, E.night); E.glow = lerp(.38, 1.35, E.night); E.thr = lerp(1.05, .7, E.night);
+}
+

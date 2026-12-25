@@ -1,0 +1,31 @@
+'use strict';
+/* LENTERA: walking, climbing, swimming, rolling and gliding */
+/* ---------- player ---------- */
+const UPDRAFT = [[-314, -234, 13, 88], [-262, -262, 13, 92], [-333, -286, 11, 80], [70, -140, 17, 235], [6, -46, 13, 190], [165, 196, 11, 60], [140, -60, 12, 190], [-60, 300, 10, 45]];
+const floorAt = (x, z, y) => Math.max(groundH(x, z), platformH(x, z, y));
+function stepPlayer(dt, I) {
+  P.inv = Math.max(0, P.inv - dt); P.cd = Math.max(0, P.cd - dt); P.hot = Math.max(0, P.hot - dt); P.atk = Math.max(0, P.atk - dt * 3); P.em = Math.min(1, P.em + dt * .07);
+  if (P.hitT > 0 && (P.hitT -= dt) <= 0) { hitArea(P.x, P.y, P.z, 2.9, dmg(), P.yaw); for (let i = 0; i < 22; i++) { const a = P.yaw + lerp(-1.2, 1.2, i / 21) * (P.combo % 2 ? 1 : -1), r = 1.9; puff({ x: P.x + Math.sin(a) * r, y: P.y + 1 + rnd(-.15, .15), z: P.z + Math.cos(a) * r, vx: Math.sin(a) * 2, vz: Math.cos(a) * 2, vy: .8, s0: .34, life: .2 + i * .012, c: P.hot > 0 ? [1, .25, .1] : [1, .55, .18], k: 1.6 }); } }
+  if (P.dead) { P.dead -= dt; if (P.dead <= 0) respawn(); return; }
+  let mx = I.x, mz = I.y; const ml = hyp(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; } const sy = Math.sin(Cam.yaw), cy = Math.cos(Cam.yaw), wx = sy * mz - cy * mx, wz = cy * mz + sy * mx, mov = Math.min(1, ml);
+  if (P.mode === 'boat') return stepBoat(dt, I);
+  const water = groundH(P.x, P.z) < -1.05 && platformH(P.x, P.z, P.y + .3) < -50; let sprint = I.run && mov > .1 && P.st > .02 && !P.tired;
+  if (P.mode === 'glide') {
+    let up = 0; for (const [ux, uz, r, top] of UPDRAFT) if (hyp(P.x - ux, P.z - uz) < r && P.y < top) up = 1; if (mov > .1) P.yaw += angDiff(Math.atan2(wx, wz), P.yaw) * Math.min(1, dt * 2.6); P.bank = damp(P.bank || 0, clamp(-angDiff(mov > .1 ? Math.atan2(wx, wz) : P.yaw, P.yaw), -.6, .6), 5, dt); const v = mov > .1 ? 14.5 : 9; P.vx = damp(P.vx, Math.sin(P.yaw) * v, 2.5, dt); P.vz = damp(P.vz, Math.cos(P.yaw) * v, 2.5, dt); P.vy = damp(P.vy, up ? 9 : -1.9, up ? 2.5 : 3, dt); P.x += P.vx * dt; P.z += P.vz * dt; P.y += P.vy * dt; const f = floorAt(P.x, P.z, P.y); pushOut(P, .35); if (I.jump) { P.mode = 'walk'; Snd.fx('swing'); } if (P.y <= f + .05) { P.y = f; P.mode = 'walk'; P.ground = 1; Snd.fx('step'); } else if (P.y < -.2) { P.mode = 'swim'; Snd.fx('splash'); } P.st = Math.min(1, P.st + dt * .1); lava(); return;
+  }
+  if (P.mode === 'swim') {
+    if (!water) { P.mode = 'walk'; P.y = Math.max(P.y, floorAt(P.x, P.z, P.y + .5)); P.ground = 1; } else { const v = sprint ? 5.6 : 3.8; P.vx = damp(P.vx, wx * v, 4, dt); P.vz = damp(P.vz, wz * v, 4, dt); if (mov > .1) P.yaw += angDiff(Math.atan2(wx, wz), P.yaw) * Math.min(1, dt * 6); P.x = clamp(P.x + P.vx * dt, -600, 600); P.z = clamp(P.z + P.vz * dt, -600, 600); P.y = damp(P.y, -.95 + Math.sin(E.time * 2) * .06, 6, dt); P.spd = hyp(P.vx, P.vz); P.ph += dt * (2 + P.spd * 1.2); P.st = Math.max(0, P.st - dt * (sprint ? .05 : .016)); if (P.st <= 0) { P.sw = (P.sw || 0) + dt; if (P.sw > 3) { P.sw = 0; hurt(1, P.x, P.z); } } if (P.spd > 1 && Math.random() < dt * 14) puff({ x: P.x + rnd(-.4, .4), y: .06, z: P.z + rnd(-.4, .4), type: 5, s0: .2, s1: 1.5, life: 1.1, c: [.6, .7, .7], k: .5 }); if (I.jump) { P.vy = 5; const f = platformH(P.x + Math.sin(P.yaw) * 2, P.z + Math.cos(P.yaw) * 2, 1.6); if (f > 0) { P.x += Math.sin(P.yaw) * 1.6; P.z += Math.cos(P.yaw) * 1.6; P.y = f; P.mode = 'walk'; } } return; }
+  }
+  if (P.roll > 0) { P.roll -= dt * 2.2; P.vx = Math.sin(P.yaw) * 11; P.vz = Math.cos(P.yaw) * 11; } else if (I.roll && P.ground && P.st > .15) { P.roll = 1; P.st -= .15; if (mov > .1) P.yaw = Math.atan2(wx, wz); Snd.fx('swing'); }
+  else { const v = (sprint ? 9.6 : 5.6) * mov * (P.atk > .4 ? .4 : 1), k = P.ground ? 11 : 3; P.vx = damp(P.vx, wx * v, k, dt); P.vz = damp(P.vz, wz * v, k, dt); if (mov > .1 && P.atk < .3) P.yaw += angDiff(Math.atan2(wx, wz), P.yaw) * Math.min(1, dt * 12); }
+  if (sprint) { P.st -= dt * .085; if (P.st <= .02) P.tired = 1; } else P.st = Math.min(1, P.st + dt * (P.ground ? .22 : .05)); if (P.tired && P.st > .3) P.tired = 0;
+  const ox = P.x, oz = P.z, dx = P.vx * dt, dz = P.vz * dt, can = (x, z) => { const l = hyp(x - ox, z - oz), f = floorAt(x, z, P.y); return f - P.y < Math.max(.12, l * 1.35) + (platformH(x, z, P.y) >= f - .01 ? .6 : 0) || (!P.ground && f < P.y + .3); };
+  if (can(ox + dx, oz + dz)) { P.x += dx; P.z += dz; } else if (can(ox + dx, oz)) { P.x += dx; P.vz = 0; } else if (can(ox, oz + dz)) { P.z += dz; P.vx = 0; } pushOut(P, .35);
+  const f = floorAt(P.x, P.z, P.y); if (P.ground) { if (P.y - f > .55 + hyp(dx, dz) * 1.4) { P.ground = 0; P.coy = .12; } else P.y = f < P.y ? Math.max(f, P.y - 14 * dt - hyp(dx, dz) * 1.4) : damp(P.y, f, 24, dt); if (P.ground && P.y < f) P.y = Math.max(P.y, f - .15); const n = groundN(P.x, P.z); if (P.ground && n[1] < .62 && f <= groundH(P.x, P.z) + .02) { P.x += n[0] * 7 * dt; P.z += n[2] * 7 * dt; } }
+  P.coy = Math.max(0, (P.coy || 0) - dt); if (I.jump && (P.ground || P.coy > 0)) { P.vy = 7.6; P.ground = 0; P.coy = 0; Snd.fx('jump'); puff({ x: P.x, y: P.y + .1, z: P.z, type: 6, s0: .3, s1: 1, life: .5, c: [.5, .42, .3], a: .4, k: .6 }); } else if (I.jump && !P.ground && S.glider) { P.mode = 'glide'; P.vy = Math.max(P.vy, 1.5); P.bank = 0; Snd.fx('fire'); return; }
+  if (!P.ground) { P.vy -= 19 * dt; P.y += P.vy * dt; if (P.y <= f) { if (P.vy < -19) hurt(P.vy < -27 ? 2 : 1, P.x + 1, P.z); P.y = f; P.vy = 0; P.ground = 1; Snd.fx('step'); for (let i = 0; i < 5; i++) puff({ x: P.x, y: P.y + .1, z: P.z, vx: rnd(-1.5, 1.5), vy: .5, vz: rnd(-1.5, 1.5), type: 6, s0: .2, s1: .7, life: .5, c: [.5, .42, .3], a: .35, k: .5 }); } }
+  if (water && P.y < -.6) { P.mode = 'swim'; P.vy = 0; Snd.fx('splash'); burst(P.x, .1, P.z, 30, [.6, .85, 1], { v: 3.5, up: 3, k: .8 }); }
+  P.spd = hyp(P.vx, P.vz); const pp = P.ph; P.ph += dt * (P.spd > .3 ? 3.2 + P.spd * 1.15 : 0); if (P.ground && P.spd > 1 && Math.floor(pp / PI) !== Math.floor(P.ph / PI)) { Snd.fx('step'); if (P.y < 0) burst(P.x, .05, P.z, 6, [.6, .85, 1], { v: 1.5, k: .7 }); else if (sprint) puff({ x: P.x, y: P.y + .08, z: P.z, vy: .4, type: 6, s0: .15, s1: .6, life: .6, c: [.5, .42, .3], a: .3, k: .5 }); }
+  lava();
+}
+function lava() { if (hyp(P.x - VOLC.x, P.z - VOLC.z) < 20 && P.y < W.lavaY + .4) { hurt(2, VOLC.x, VOLC.z); P.vy = 15; P.ground = 0; if (P.mode === 'glide') P.vy = 12; } }

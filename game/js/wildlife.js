@@ -1,0 +1,20 @@
+'use strict';
+/* LENTERA: daily life of villagers, animals and pickups */
+function stepWorld(dt) { // pickups, people, animals
+  for (const i of ITEMSW) { if (i.re) { if (i.r && (i.re -= dt) <= 0) i.re = 0; continue; } if (Math.abs(i.x - P.x) < 1.5 && Math.abs(i.z - P.z) < 1.5 && Math.abs(i.y - P.y) < 2 && P.mode !== 'boat') { i.re = i.r ? 150 : 1; if (i.k === 'coin') { S.coins += 3; Snd.fx('coin'); text(i.x, i.y + 1, i.z, '+3', '#ffd84a'); } else { give(i.k); Snd.fx('get'); UI.pick(i.k); } burst(i.x, i.y + .5, i.z, 14, [1, .85, .4], { v: 2.5, life: .6 }); if (!i.r) i.gone = 1; questTick(); } }
+  for (const s of SHARDS) if (!S.shards.includes(s.i) && Math.hypot(s.x - P.x, s.y - P.y - 1, s.z - P.z) < 2) { S.shards.push(s.i); Snd.fx('quest'); burst(s.x, s.y, s.z, 60, [.6, 1, .5], { v: 5, g: -1, life: 1.4 }); if (S.shards.length % 5 === 0) { S.max++; S.hp = S.max; UI.banner('Your heart grows', '+1 heart'); } else UI.toast('Kunang light  ' + S.shards.length + '/' + SHARDS.length, 'big'); }
+  const nt = E.night > .6;
+  for (const n of NPCS) {
+    const d = hyp(P.x - n.x, P.z - n.z); if (d > 170) continue; const tk = UI.talking === n; n.talk = tk; let ty = n.yaw0;
+    if (n.wander && !tk) { n.w = (n.w || 0) - dt; if (n.w <= 0) { n.w = rnd(3, 9); if (Math.random() < .65 || n.fast) { const a = rnd(TAU), r = rnd(4, n.wander) * (nt ? .55 : 1); n.tx = SPOT.village.x + Math.cos(a) * r; n.tz = SPOT.village.z + Math.sin(a) * r; } else n.tx = undefined; } if (n.tx !== undefined) { const dx = n.tx - n.x, dz = n.tz - n.z, l = hyp(dx, dz); if (l < .4) n.tx = undefined; else { n.spd = damp(n.spd, n.fast ? 4.2 : 1.7, 5, dt); ty = Math.atan2(dx, dz); n.x += Math.sin(n.yaw) * n.spd * dt; n.z += Math.cos(n.yaw) * n.spd * dt; pushOut(n, .35); } } else { n.spd = damp(n.spd, 0, 6, dt); ty = n.yaw; } n.yaw0 = ty; } else n.spd = damp(n.spd, 0, 8, dt);
+    if ((tk || d < 4.5 && n.spd < .4) && !n.sit && !n.big) ty = Math.atan2(P.x - n.x, P.z - n.z); n.wave = !tk && n.main && S.step === 0 && d < 60 && d > 5; n.yaw += angDiff(ty, n.yaw) * Math.min(1, dt * 5); n.y = damp(n.y, floorAt(n.x, n.z, n.y + .5), 14, dt); n.ph += dt * (n.spd > .2 ? 3 + n.spd * 1.7 : 0);
+  }
+  for (const a of ANIM) {
+    if (a.k === 'gull') { a.a += dt * 7 / a.r; a.x = a.hx + Math.cos(a.a) * a.r; a.z = a.hz + Math.sin(a.a) * a.r; a.y = a.h + Math.sin(E.time * .4 + a.seed) * 2; a.yaw = -a.a; continue; } if (a.hen !== undefined && S.hens[a.hen]) continue; const d = hyp(P.x - a.x, P.z - a.z); if (d > 150) continue;
+    a.t -= dt; if (a.t <= 0) { a.t = rnd(1.5, 5); a.go = Math.random() < .55; const h = hyp(a.x - a.hx, a.z - a.hz); a.ty = h > a.R ? Math.atan2(a.hx - a.x, a.hz - a.z) : rnd(TAU); } let v = a.go ? (a.k === 'buffalo' ? .6 : .9) : 0; if (a.k === 'chicken' && a.hen === undefined && d < 2.4 && P.spd > 3) { a.ty = Math.atan2(a.x - P.x, a.z - P.z); v = 4.5; a.t = .5; a.go = 1; if (Math.random() < dt * 3) Snd.fx('cluck'); } a.spd = damp(a.spd, v, 5, dt); if (a.go) a.yaw += angDiff(a.ty || 0, a.yaw) * Math.min(1, dt * 4); const nx = a.x + Math.sin(a.yaw) * a.spd * dt, nz = a.z + Math.cos(a.yaw) * a.spd * dt; if (groundH(nx, nz) > .5 && Math.abs(groundH(nx, nz) - a.y) < 1) { a.x = nx; a.z = nz; } pushOut(a, .3); a.y = damp(a.y, floorAt(a.x, a.z, a.y + .5), 12, dt); a.ph += dt * a.spd * 9;
+  }
+  if (S.hen === 1) for (const a of ANIM) if (a.hen !== undefined && !a.reg) { a.reg = 1; INTER.push({ get x() { return a.x; }, get z() { return a.z; }, r: 2.4, on: () => S.hen === 1 && !S.hens[a.hen], l: () => 'Catch the golden hen', f: () => { S.hens[a.hen] = 1; Snd.fx('cluck'); burst(a.x, a.y + .5, a.z, 24, [1, .8, .4], { v: 3 }); UI.toast('Hen caught  ' + S.hens.reduce((x, y) => x + y) + '/3', 'big'); questTick(); }, h: 1.2 }); }
+  for (const r of REGIONS) if (!S.seen.includes(r.n) && hyp(P.x - r.x, P.z - r.z) < r.r && !UI.busy() && S.time > 5) { S.seen.push(r.n); UI.region(r.n, r.s); break; }
+  for (const l of SKYL) { l.y += l.v * dt; l.x += Math.sin(E.time * .3 + l.p) * .5 * dt + E.wind * .4 * dt; l.z += Math.cos(E.time * .23 + l.p) * .4 * dt; } for (let i = SKYL.length; i--;) if (SKYL[i].y > 260) SKYL.splice(i, 1);
+}
+
