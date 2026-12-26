@@ -6,10 +6,10 @@ Object.assign(UI, {
     const n = 960, g = $('#map').getContext('2d'), k = n / (2 * MAP_REACH), to = (x, z) => [(x + MAP_REACH) * k, (z + MAP_REACH) * k];
     g.drawImage(MAPC, (HALF - MAP_REACH) / 2, (HALF - MAP_REACH) / 2, MAP_REACH, MAP_REACH, 0, 0, n, n); g.fillStyle = 'rgba(255,214,140,.10)'; g.fillRect(0, 0, n, n);
     this.compass(g, 92, 872, 52); g.textAlign = 'center'; g.lineJoin = 'round';
-    Route.wait = 0; const list = followQuest(); drawRoute(g, to, 9);
+    Route.wait = 0; const list = followQuest(); drawRoute(g, to, 12);
     for (const q of list) if (q.p) { const on = q.id === S.track; g.strokeStyle = on ? '#ffd23a' : 'rgba(255,255,255,.8)'; g.lineWidth = on ? 9 : 4; g.beginPath(); g.arc(...to(q.p.x, q.p.z), on ? 33 : 26, 0, TAU); g.stroke(); }
     for (const m of this.marks(1)) this.sym(g, m, ...to(m.x, m.z), m.t === 'great' ? 25 : m.t === 'dot' ? 16 : 20);
-    for (const r of REGIONS) { const known = S.seen.includes(r.n), [x, y] = to(r.x, r.z), size = known ? 29 : 38; g.font = `600 ${size}px ${SERIF}`; g.lineWidth = 5; g.strokeStyle = 'rgba(24,16,12,.72)'; const ty = y + (r.r === 130 ? -52 : 62), half = g.measureText(known ? r.n : '?').width / 2 + 10, lx = clamp(x, half, n - half); g.strokeText(known ? r.n : '?', lx, ty); g.fillStyle = known ? '#fff8e0' : 'rgba(255,248,224,.75)'; g.fillText(known ? r.n : '?', lx, ty); }
+    for (const r of REGIONS) { const known = S.seen.includes(r.n), [x, y] = to(r.x, r.z), size = known ? 35 : 38; g.font = `600 ${size}px ${SERIF}`; g.lineWidth = 7; g.strokeStyle = 'rgba(24,16,12,.80)'; const ty = y + (r.r === 130 ? -52 : 62), half = g.measureText(known ? r.n : '?').width / 2 + 10, lx = clamp(x, half, n - half); g.strokeText(known ? r.n : '?', lx, ty); g.fillStyle = known ? '#fff8e0' : 'rgba(255,248,224,.75)'; g.fillText(known ? r.n : '?', lx, ty); }
     this.arrow(g, ...to(P.x, P.z), PI - P.yaw, 20); this.legend();
   },
   compass(g, x, y, r) { g.save(); g.translate(x, y); for (let i = 0; i < 8; i++) { const long = i % 2 ? .55 : 1; g.fillStyle = i % 2 ? 'rgba(255,240,200,.45)' : 'rgba(255,240,200,.85)'; g.beginPath(); g.moveTo(0, -r * long); g.lineTo(r * .17, -r * .17); g.lineTo(0, 0); g.lineTo(-r * .17, -r * .17); g.fill(); g.rotate(PI / 4); } g.fillStyle = '#fff0c8'; g.font = '600 26px ' + SERIF; g.textAlign = 'center'; g.fillText('N', 0, -r - 8); g.restore(); },
